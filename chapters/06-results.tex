@@ -158,7 +158,7 @@ Reliability therefore diverges for the same reason as accuracy: when rules live 
 \end{table}
 %% Evidence: E45.
 
-In \cref{tab:reliability}, trials without an answer (1 for OpenTrading, 6 for OpenCode and 6 for DeepSeek Harness) occurred because the harness returned irrelevant information or produced no answer at all, rather than from a provider error.
+In \cref{tab:reliability}, the one trial of OpenTrading without an answer ended with a provider error, while the six of OpenCode and the six of DeepSeek Harness ended without a final answer from the harness.
 The trial records also show that the stop gate of OpenTrading never sent an answer back in the 300 trials, so its single unanswered trial was not a verdict of the gate either.
 With this model and these tasks the gate raised no false alarm, and reliability in this run reflects the harness's prompt and memory handling rather than active gate intervention; the benchmark did not test whether the gate improves answers, and the records do not include the figures that tracing found untraced.
 %% Evidence: E75.
@@ -215,7 +215,7 @@ The difference came mostly from the memory tasks, and the limits listed at the e
 \label{sec:harness-difference}
 On the compute, lookup and robustness groups (205 of the 300 tasks) the three harnesses were within three tasks of each other, so with the same data tools the harness made little difference there.
 The difference came from the memory group, whose tasks depend on what the user said in an earlier session, which a model cannot recover from the data.
-This group favours OpenTrading by design: the benchmark's controller saved each rule through the same path as the user's form, in the user's exact words, while OpenCode could only resume the earlier session and DeepSeek Harness could resume it and search past sessions.
+The setup of this group suits OpenTrading's memory: its rules were saved in the memory store, while OpenCode and DeepSeek Harness had to recover them from earlier sessions (\cref{sec:bench-design}).
 %% Evidence: E65, E72.
 The investor group shows the opposite limit: a harness can help an answer rest on real data, but it cannot give the model foresight (\cref{sec:scope}).
 
@@ -227,16 +227,18 @@ Earlier studies found that language models state unsupported financial figures \
 \textcite{kapoor2024agents} argued that evaluations of agents should report cost alongside accuracy; this benchmark reports token use next to accuracy, and the tokens per correct answer differed by a factor of about two.
 
 \label{sec:threats}
-Six limits apply to these results:
+Eight limits apply to these results:
 \begin{enumerate}
   \item every task ran once in each harness, so the results do not show how stable the answers are across runs;
   \item only one model, DeepSeek V4.1 Flash, was used;
   \item the tasks, the correct answers and the grading rules were written by the group that built OpenTrading;
-  \item the memory tasks, where most of the difference lies, may suit the design of OpenTrading's memory;
+  \item the setup of the memory tasks, where most of the difference lies, suits OpenTrading's memory: its rules were saved in the memory store, while the other two harnesses had to recover them from earlier sessions and were not given the rules in the instruction files that they can read, such as AGENTS.md (\cref{tab:systems});
+  \item for 119 of the 300 tasks, the answers of OpenCode and DeepSeek Harness came from an earlier run with earlier versions of these harnesses (OpenCode 2.1.2 and DeepSeek Harness 0.2.1-rc.2 instead of 2.4.1 and 0.2.2-rc.5), with the same model and data snapshot;
+  \item trials that failed for infrastructure reasons were run again and unreadable judge replies were judged again after the results had been seen, although the same rule was applied to every harness;
   \item the investor tasks cover one falling market over three weeks, so they are a signal about this period, not about investment skill;
   \item the judge was checked only on clearly correct and clearly wrong answers.
 \end{enumerate}
-%% Evidence: E14, E15, E16, E17, E37.
+%% Evidence: E14, E15, E16, E17, E37, E43, E75.
 
 \section{Recommendations}\label{sec:recommendations}
 The results lead to five recommendations for the harness and its evaluation.
