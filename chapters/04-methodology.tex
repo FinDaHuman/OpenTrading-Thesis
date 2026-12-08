@@ -335,7 +335,7 @@ Speed and token use are measured for every trial and reported separately, never 
   \item Model requests and data-tool calls per trial, which show how much work a harness needs to reach an answer.
   \item Input and output tokens per trial, as reported by the model provider, and the tokens per correct answer.
 \end{enumerate}
-Reliability is described by the trials without an answer, false refusals of answerable tasks, numbers given where the correct answer is a refusal, and numbers outside the tolerance.
+Reliability is described by the trials without an answer, false refusals of answerable tasks, numbers given where the correct answer is a refusal, and trials rejected because a number lay outside the tolerance.
 
 \section{Implementation Plan}\label{sec:implementation-plan}
 The method was implemented in three phases, one for each research question of \cref{sec:rq}; \cref{tab:plan} gives the work, output and acceptance check of each.
