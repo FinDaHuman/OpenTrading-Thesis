@@ -24,7 +24,7 @@ In this frame, an answer is grounded when its claims come from the observations 
 \Cref{tab:key-studies} summarises the studies closest to the three problems of \cref{sec:problem}.
 They point to three lessons.
 First, models make arithmetic errors in financial calculations, and moving the computation into a program works better \parencite{zhao2024financemath,chen2023program}.
-Second, tools extend what a model can do \parencite{schick2023toolformer,qin2024toolllm}, and a data tool removes errors that a model makes when it recalls figures \parencite{kang2023deficiency}, although in 2023 agents with tools were still far behind people on realistic tasks, at \qty{15}{\percent} against \qty{92}{\percent} on questions for general assistants \parencite{mialon2024gaia}.
+Second, tools extend what a model can do \parencite{schick2023toolformer,qin2024toolllm}, and a data tool lets a model fetch figures that it would otherwise recall, often wrongly \parencite{kang2023deficiency}, although in 2023 agents with tools were still far behind people on realistic tasks, at \qty{15}{\percent} against \qty{92}{\percent} on questions for general assistants \parencite{mialon2024gaia}.
 Third, retrieval alone does not make financial answers reliable: a strong model with retrieval still answered many questions on company filings incorrectly or not at all \parencite{islam2023financebench}.
 
 \begin{table}[H]
@@ -36,8 +36,8 @@ Third, retrieval alone does not make financial answers reliable: a strong model 
     \midrule
     \textcite{schick2023toolformer} & Model learns when to call tools, a calculator among them & Self-labelled tool calls & Better zero-shot results on many tasks & Cannot chain tools or use them interactively\\
     \textcite{zhao2024financemath} & Financial calculations with chain of thought or programs & \num{1200} financial problems over text and tables, with expert-written program solutions & GPT-4o \qty{60.9}{\percent}, human experts about \qty{92}{\percent} & Answer extraction is imperfect, so accuracy is an approximate lower bound\\
-    \textcite{islam2023financebench} & Open-book financial question answering & Public company filings & GPT-4-Turbo with retrieval: 20 of 150 answers incorrect, 101 not answered & Single-turn questions on one listed company; some questions simple or ambiguous\\
-    \textcite{kang2023deficiency} & Measurement of hallucination & Financial tasks & Llama2-7B stock prices off by about \num{6358} US dollars; correct with a data tool & Tasks do not cover all of finance; mitigations are task-specific\\
+    \textcite{islam2023financebench} & Open-book financial question answering & Public company filings & GPT-4-Turbo with a shared vector store: 20 of 150 answers incorrect, 101 not answered & Single-turn questions on one listed company; some questions simple or ambiguous\\
+    \textcite{kang2023deficiency} & Measurement of hallucination & Financial tasks & Llama2-7B stock prices off by about \num{6358} US dollars without tools; with a data tool and one example, every call to the tool correct & Tasks do not cover all of finance; mitigations are task-specific\\
     \textcite{chen2023program} & Computation written as a program & Math and financial question sets & About \qty{12}{\percent} average gain over chain of thought & Running generated code carries risk; weak on complex algebra\\
     \textcite{nguyen2025finstat2sql} & Multi-agent text-to-SQL under Vietnamese accounting standards & Synthetic questions on financial statements & Fine-tuned 7B model \qty{61.33}{\percent} accuracy & Only VN30 and HNX30 firms; closed models costly to deploy\\
     \bottomrule
@@ -84,7 +84,7 @@ Long contexts remain a weakness, because models use the middle of a long input p
 The review shows four gaps, the first three matching the problems of \cref{sec:problem}.
 \begin{enumerate}
   \item Grounding of figures: among the systems reviewed, none documents a check of whether the figures of a final answer came from tool results, and financial work centres on models, benchmarks and trading returns rather than on answers whose figures can be traced.
-  \item Memory for research: the memory of the harnesses reviewed holds coding instructions or notes written by the agent, and the memory of financial agents is written by the agents for trading; none documents memory that the investor controls.
+  \item Memory for research: the memory of the harnesses reviewed holds coding instructions or notes written by the agent, and the memory of financial agents is written by the agents for trading; none documents memory whose entries the investor controls and which is designed for research rather than for code or trading.
   \item Vietnamese data: the Vietnamese market, with its local accounting standards, is little covered in research \parencite{nguyen2025finstat2sql}, and its data sources differ in access rules and units.
   \item Evaluation: benchmarks of agents usually compare models, not harnesses \parencite{liu2024agentbench}, and rarely report cost \parencite{kapoor2024agents}.
 \end{enumerate}
@@ -94,5 +94,5 @@ OpenTrading addresses each gap with a part that a general-purpose harness does n
 For the first gap, the harness runs arithmetic as programs and compares the figures of an answer with the numbers in tool results (\cref{sec:figure-tracing}).
 For the second, it keeps the investor's rules in a memory that only the user can change and sends them with every request (\cref{sec:memory}).
 For the third, one data server collects the sources behind one envelope that states availability and provenance (\cref{sec:data,sec:tool-exposure}).
-For the fourth, the benchmark compares three harnesses with the same model and data and reports token use.
+For the fourth, the benchmark compares three harnesses with the same model and data and reports token use in place of cost (\cref{sec:speed-cost}).
 A prompt can ask for cited figures but cannot check them, so part of these rules is moved into code.
