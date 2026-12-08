@@ -8,8 +8,8 @@ The objectives of \cref{sec:objective} are turned into three research questions 
   Measure: for each rule of \cref{sec:algorithm}, automated tests show whether the code behaves as designed (\cref{sec:testing}); the benchmark shows the effect on answers for memory and for refusal tasks (\cref{sec:validation}), while the effect of the stop gate and of figure tracing is not measured.
   \item[RQ2.~] How should a market-data server return the results of many providers so that the agent knows the availability, the source and the time of each figure (problem 3)?
   Measure: whether every tool replies in one envelope that states them, checked by a contract check that calls the tools with live data and by a test of the stated units of price tools (\cref{sec:tool-exposure,sec:testing}).
-  \item[RQ3.~] With the same model and the same data, does OpenTrading answer more financial tasks correctly than two general-purpose harnesses, OpenCode and DeepSeek Harness, and at what cost?
-  Measure: accuracy, an exact sign test on paired results, and time and cost (\cref{sec:metrics}); the answer is in \cref{sec:results}.
+  \item[RQ3.~] With the same model and the same data, does OpenTrading answer more financial tasks correctly than two general-purpose harnesses, OpenCode and DeepSeek Harness, and with how many tokens?
+  Measure: accuracy, an exact sign test on paired results, and time and token use (\cref{sec:metrics}); the answer is in \cref{sec:results}.
 \end{description}
 RQ1 is the main question, as it matches the objective with the largest weight; RQ3 checks what tests cannot, whether the harness changes the answers.
 The harness is judged on whether its figures and conclusions match the data, not on market returns.
@@ -312,13 +312,13 @@ Before the run, it was tested on 200 controlled answers, correct ones and copies
 %% Evidence: E17, E37, E43, E71.
 
 \section{Evaluation Metrics}\label{sec:metrics}
-The primary metric is accuracy, followed by a paired sign test, speed and cost, and reliability; accuracy is the share of tasks that a harness $a$ answered correctly:
+The primary metric is accuracy, followed by a paired sign test, speed and token use, and reliability; accuracy is the share of tasks that a harness $a$ answered correctly:
 \begin{equation}\label{eq:accuracy}
   \hat{p}_a=\frac{1}{|T|}\sum_{t\in T} y_{a,t},
 \end{equation}
 where $T$ is a set of tasks and $y_{a,t}$ is 1 when the trial of task $t$ in harness $a$ is correct under the rules of \cref{sec:bench-scoring} and 0 otherwise.
 A trial that ended without an answer counts as incorrect.
-Each accuracy is reported with a \qty{95}{\percent} Wilson score interval \parencite{wilson1927probable}.
+The overall accuracy of each harness is also given with a \qty{95}{\percent} Wilson score interval \parencite{wilson1927probable}.
 
 Two harnesses are compared on the same tasks.
 Let $w$ be the number of tasks that OpenTrading answered correctly and the other harness did not, $l$ the reverse, and $n=w+l$.
@@ -329,11 +329,11 @@ If the two harnesses were equally good, each of these $n$ tasks would be equally
 Tasks that both harnesses answered correctly, or both incorrectly, carry no information about the difference and are left out.
 This is the exact form of McNemar's test, which compares two systems on the same test items through the items on which they disagree \parencite{dietterich1998approximate}.
 
-Speed and cost are measured for every trial and reported separately, never added to accuracy as one score:
+Speed and token use are measured for every trial and reported separately, never added to accuracy as one score:
 \begin{enumerate}
   \item Time per trial, from the question to the final answer, given as the median and the 90th percentile, because a few slow trials matter to a user even when the typical trial is fast.
   \item Model requests and data-tool calls per trial, which show how much work a harness needs to reach an answer.
-  \item Cost, as the total over all trials and as the cost per correct answer.
+  \item Input and output tokens per trial, as reported by the model provider, and the tokens per correct answer.
 \end{enumerate}
 Reliability is described by the trials without an answer, false refusals of answerable tasks, numbers given where the correct answer is a refusal, and numbers outside the tolerance.
 
@@ -352,7 +352,7 @@ The method was implemented in three phases, one for each research question of \c
     \addlinespace[2pt]
     2. Harness rules (RQ1) & OpenTrading in tagged releases: agent loop, stop gate, grounding rules, figure tracing, tool search, memory, permissions, sub-agents & Automated tests with a simulated model, on Ubuntu and Windows\\
     \addlinespace[2pt]
-    3. Evaluation (RQ3) & A mode without a user, then opentrading-benchmark, comparing three harnesses with the same model and data & Accuracy, cost and reliability (\cref{sec:metrics})\\
+    3. Evaluation (RQ3) & A mode without a user, then opentrading-benchmark, comparing three harnesses with the same model and data & Accuracy, token use and reliability (\cref{sec:metrics})\\
     \bottomrule
   \end{tabularx}
   \end{table}

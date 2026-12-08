@@ -2,41 +2,43 @@
 \chapter{Conclusion}\label{ch:conclusion}
 
 \section{Summary of Findings}\label{sec:summary}
-The first and main objective was met as far as it was measured.
-OpenTrading \ThesisGet{otversion} adds the rules of \cref{sec:algorithm} around the model, and these rules passed their tests.
-In the benchmark, the harness applied the user's earlier rules almost without error in a memory group designed around it, while the stop gate never acted.
+The project built OpenTrading \ThesisGet{otversion}, a harness for financial research on Vietnamese equities, and compared it with two general-purpose harnesses; its findings follow the three problems of \cref{sec:problem}.
 
-The second objective was met in part.
-The data server returns its results in one envelope with their availability, source and time, but units are stated only for the checked price tools, and the live contract check is neither automated nor recorded for the version described.
+For wrong figures (problem 1), the harness takes figures from tool results, runs arithmetic as programs and checks the figures of its answers against the numbers it has read, and these rules pass their automated tests.
+The benchmark did not measure their effect: calculation and lookup tasks did not separate the harnesses, no harness gave a number where the data does not exist, and the stop gate never acted.
 
-The third objective gave a positive but limited result.
-OpenTrading answered more tasks correctly than both general-purpose harnesses, at about half the cost per correct answer of DeepSeek Harness and less than half that of OpenCode (\cref{sec:rq-answers}).
-%% Evidence: E11, E13, E16, E45.
+For the investor's memory (problem 2), the effect was measured.
+OpenTrading applied the rules that the user had given in earlier sessions in 58 of 59 memory tasks, against 50 for DeepSeek Harness and 30 for OpenCode, and in all 46 tasks where a rule had to outlast its session; the memory tasks were, however, written by the group.
 
-Taken together, the harness changed the answers most where the task needed information that the model cannot recover from the data, such as the rules a user gave earlier.
-On calculation and retrieval the three harnesses were close, and on buy, hold or sell calls none did better than always answering \enquote{sell}.
-%% Evidence: E39, E45.
+For scattered Vietnamese data (problem 3), one data server collects the providers behind 174 tools whose results state their availability, source and time.
+Units are stated only for the checked price tools, and the live contract check has no recorded run, so the second objective was met in part.
+
+Overall, OpenTrading answered 279 of 300 tasks correctly, against 266 for DeepSeek Harness and 245 for OpenCode, with differences supported by an exact sign test, and used about half the tokens per correct answer.
+The harness changed the answers most where the task needed information that the model cannot recover from the data; on buy, hold or sell calls none of the three did better than always answering \enquote{sell}.
+%% Evidence: E11, E12, E13, E39, E45, E72, E75, E83.
 
 \section{Contributions and Reflections on the Project}\label{sec:contributions}
 The project makes three contributions.
 \begin{enumerate}
-  \item An open-source harness for research on Vietnamese equities, released under the Apache 2.0 licence.
-  Its rules ask the model to take each figure from a tool result, no built-in tool places orders, and only the user decides what it remembers (\cref{sec:algorithm}).
-  \item A market-data server, released under the MIT licence, whose results say whether data is available and where it came from, so that a missing figure is reported as missing (\cref{sec:tool-exposure}).
-  \item A comparison of three harnesses on financial tasks that held the model and the data fixed, reported cost next to accuracy, and recorded ties and losses as well as wins (\cref{sec:validation}).
+  \item An open-source harness for research on Vietnamese equities, released under the Apache 2.0 licence, whose rules ask the model to take each figure from a tool result, place no orders and keep only the memory that the user decides (\cref{sec:algorithm}).
+  \item A market-data server, released under the MIT licence, that collects Vietnamese and global sources behind one envelope, so that a missing figure is reported as missing (\cref{sec:tool-exposure}).
+  \item A comparison of three harnesses on financial tasks that held the model and the data fixed and reported token use next to accuracy (\cref{sec:validation}).
 \end{enumerate}
 %% Evidence: E53.
-The comparison supports the view that the system around a model matters (\cref{sec:related-results}), with the caveat that the memory tasks were designed around OpenTrading.
-On reflection, much of the effort of making an agent reliable lay outside the model: in what it is shown, what it may do and how its claims are checked.
-The lessons that the group drew from this are given in \cref{sec:reflection}.
+
+\label{sec:reflection}
+The group drew three lessons from the project.
+First, much of the effort of making an agent reliable lies outside the model: in what it is shown, what it may do and how its claims are checked.
+Second, tests show that a rule behaves as designed, while a benchmark is needed to show whether the answers improve; the stop gate passed its tests but never acted in the benchmark, so its effect is still unknown.
+Third, data sources fail more often than expected, so reporting a failure as a failure is part of the design (\cref{sec:risk}).
 
 \section{Limitations and Future Work}\label{sec:future}
-The limitations of the benchmark (\cref{sec:threats}) mean that the figures describe this run rather than a stable ranking, and that the memory lead holds for tasks of this kind rather than for memory in general.
-The investor calls, from one falling market over about three weeks, say little about investing.
-%% Evidence: E15, E16.
-The scope of the project adds further limits (\cref{sec:scope}).
-Beyond the recommendations of \cref{sec:recommendations}, which concern the rules of the harness, three directions follow.
-First, running the held-out task set that the group designed, with several runs per task, would show how stable the results are.
+The limits of the benchmark (\cref{sec:threats}) mean that the figures describe this run rather than a stable ranking, and that the memory result holds for tasks of this kind rather than for memory in general; the scope of the project adds further limits (\cref{sec:scope}).
+Beyond the recommendations of \cref{sec:recommendations}, four directions follow.
+\begin{enumerate}
+  \item Run a second task set kept apart from development, with several runs per task and more than one model, to show how stable the results are.
+  \item Measure figure tracing and the stop gate on their own, with one rule switched off at a time.
+  \item Have people grade a sample of the answers, to show how far the judge can be trusted.
+  \item Study real users, to test memory where rules change over weeks.
+\end{enumerate}
 %% Evidence: E09.
-Second, answers graded by people would show how far the judge can be trusted.
-Third, a study with real users would test memory where rules change over time.
