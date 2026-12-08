@@ -32,7 +32,7 @@
     {\ifdefstring{\blx@delimcontext}{textcite}
       {\usebibmacro{name:given-family}{\namepartfamily}{\namepartgiveni}{\namepartprefix}{\namepartsuffix}}
       {\usebibmacro{name:family-given}{\namepartfamily}{\namepartgiveni}{\namepartprefix}{\namepartsuffix}%
-       \global\fpt@nocommatrue}}%
+       \ifnumequal{\value{listcount}}{\value{liststop}}{\global\fpt@nocommatrue}{}}}%
   \ifboolexpr{test {\ifnumequal{\value{listcount}}{\value{liststop}}} and test \ifmorenames}{\global\fpt@nocommatrue}{}%
   \usebibmacro{name:andothers}}
 \endinput
