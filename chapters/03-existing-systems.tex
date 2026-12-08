@@ -71,9 +71,9 @@ MCP defines how a program offers tools and data to any model \parencite{modelcon
     \toprule
     {System} & {Type} & {Figures (Problem 1)} & {Memory (Problem 2)} & {Vietnamese data (Problem 3)}\\
     \midrule
-    Claude Code, USA \parencite{anthropic2025claudecode}; Codex CLI, USA \parencite{openai2025codexcli}; Cursor, USA \parencite{anysphere2026cursor} & Commercial coding harnesses & No documented check of figures against tool results & Instruction files that the user writes for code; notes that the agent writes \parencite{anthropicndmemory,openaindmemories} & None built in\\
-    OpenCode \parencite{anomaly2025opencode} & Open-source coding harness & No documented check & A project instruction file \parencite{anomalyndrules} & None built in; connects to MCP servers\\
-    DeepSeek Harness \parencite{deepseekai2026harness} & Open-source general-purpose harness & No documented check & Earlier rules found by searching past sessions & None built in\\
+    Claude Code, USA \parencite{anthropic2025claudecode}; Codex CLI, USA \parencite{openai2025codexcli}; Cursor, USA \parencite{anysphere2026cursor} & Commercial coding harnesses & No documented check of figures against tool results & Instruction files that the user writes for code, such as CLAUDE.md, AGENTS.md and Cursor rules \parencite{anthropicndmemory,anyspherendrules}; notes that Claude Code and Codex write themselves \parencite{anthropicndmemory,openaindmemories} & None built in\\
+    OpenCode \parencite{anomaly2025opencode} & Open-source coding harness & No documented check & Project instruction files, AGENTS.md or else CLAUDE.md \parencite{anomalyndrules} & None built in; connects to MCP servers\\
+    DeepSeek Harness \parencite{deepseekai2026harness} & Open-source general-purpose harness & No documented check & Global and project instruction files, AGENTS.md and CLAUDE.md \parencite{deepseekai2026instructions}; earlier rules found by searching past sessions & None built in\\
     \textcite{yang2024sweagent}; \textcite{wang2025openhands} & Research harnesses & \multicolumn{3}{l}{Built for software development}\\
     \textcite{wu2023bloomberggpt}; \textcite{yang2023fingpt} & Language models for finance & A model, not a harness: no data tools or checks when it answers & None & None\\
     \textcite{yang2024finrobot} & Open-source financial agent platform & No documented check & Not documented & No Vietnamese market data\\
