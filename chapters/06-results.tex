@@ -2,7 +2,7 @@
 \chapter{Results and Discussion}\label{ch:results}
 
 \section{Results and Analysis}\label{sec:results}
-This section reports the comparison described in \cref{sec:validation}: OpenTrading 0.5.0 with the change that allows buy and sell recommendations against OpenCode and DeepSeek Harness, on 300 tasks with the same model and data.
+This section reports the comparison described in \cref{sec:validation}: OpenTrading \ThesisGet{otversion} against OpenCode and DeepSeek Harness, on 300 tasks with the same model and data.
 Accuracy comes first, then speed and cost, reliability, and an analysis of the errors.
 
 \label{sec:accuracy}
@@ -260,7 +260,7 @@ Finally, four limits apply to these results:
 The results lead to five recommendations for the harness and its evaluation.
 \begin{enumerate}
   \item Let figure tracing send answers back in every turn.
-  In version 0.5.1 it sends an answer back only when no tool ran (\cref{tab:stop-gate}); records of real use should first show how often it would reject a correct answer.
+  In \ThesisGet{otversion} it sends an answer back only when no tool ran (\cref{tab:stop-gate}); records of real use should first show how often it would reject a correct answer.
   \item Measure each rule on its own, with repeated runs and with one rule switched off at a time (\cref{sec:threats}), and keep the records of the stop gate and of figure tracing with the published results.
   \item Test memory with tasks written outside the group (\cref{sec:threats}).
   \item Users should treat buy, hold and sell calls as analysis, not as forecasts, and check each figure against the source that the answer names.

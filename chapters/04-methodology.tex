@@ -122,7 +122,7 @@ Its ten cases fall into the four groups of \cref{tab:stop-gate}.
     Unsupported figures & untraced figures (at least two, and at least half of all) given as fetched data although no tool ran & fetch the data first, or say that it is missing\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: the model's task list does not count as a tool here. Source: OpenTrading version 0.5.1 \parencite{group2026opentrading}.}
+  \fignote{Note: the model's task list does not count as a tool here. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 
 A turn may be sent back at most twice in total, whatever the cases.
@@ -211,7 +211,7 @@ A suggestion card that quotes the user proves only that the user typed the quote
     Decision & what was done and why, the expectation and what would change the mind & \num{120} action; \num{2000} each other part & never sent\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: limits count characters after Unicode normalisation; presentation styles, theses and lessons are sent only when the user has turned on the notebook, the memory provider of \cref{sec:memory-flow}. Source: the group, based on OpenTrading version 0.5.1 \parencite{group2026opentrading}.}
+  \fignote{Note: limits count characters after Unicode normalisation; presentation styles, theses and lessons are sent only when the user has turned on the notebook, the memory provider of \cref{sec:memory-flow}. Source: the group, based on OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 %% Evidence: E49.
 
@@ -269,7 +269,7 @@ Switchable modes \parencite{anthropicndmodes} and a second model that reviews ac
     Bypass & allowed & allowed\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: arithmetic commands and simple folder listings are allowed in every mode. Source: OpenTrading version 0.5.1 \parencite{group2026opentrading}.}
+  \fignote{Note: arithmetic commands and simple folder listings are allowed in every mode. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 
 Some calls go to the user in every mode, such as reading files that hold keys, writing outside the workspace or making the same call three times in a row.
@@ -325,7 +325,7 @@ Each harness was run once on all 300 tasks.
 Each harness kept its own system prompt and tool design, since these are what a harness contributes.
 The environment was set up to give no harness an advantage outside its design:
 \begin{enumerate}
-  \item The same model, DeepSeek V4.1 Flash with temperature 0 and no reasoning requested, answered in every harness; OpenTrading 0.5.0 with the change that allows buy and sell recommendations ran with its machine profile.
+  \item The same model, DeepSeek V4.1 Flash with temperature 0 and no reasoning requested, answered in every harness; OpenTrading \ThesisGet{otversion} ran with its machine profile.
   \item Every harness saw the same data tools and a shell. OpenTrading also had its tool for reading the full stored result of an earlier data call (\cref{sec:architecture}) and, in memory tasks, its read-only memory tool; its tool search was off, every command ran without approval inside a sandbox, no reminders were sent after tool results, and of its grounded mode only the input check was on (\cref{sec:tool-search}).
 %% Evidence: E24, E32.
   \item The clock of every harness was set to the snapshot date, so that the snapshot looked current to each harness.
@@ -406,18 +406,16 @@ The harness rules needed real figures from the data server, and the benchmark ne
 Keeping the data server behind MCP let the programs be built and tested separately.
 
 \label{sec:stack}
-The harness is written in TypeScript on Bun, a choice made on 27 September 2026 after a first scaffold in Python.
+The harness is written in TypeScript on Bun.
 It uses the Vercel AI SDK for model providers and OpenTUI for the interface.
 The data server is written in Python, the language of the quantitative libraries and of the sources of Vietnamese market data, and uses the vnstock libraries and pandas.
 %% Evidence: E50.
-The plan was adjusted as the work went on.
-Besides the change of language, version 0.5.0 replaced the calculation tools with arithmetic in the shell (\cref{sec:figure-tracing}), and version 0.5.1 replaced the earlier ban on recommendations with rules for giving them (\cref{sec:ethics}).
 
 \section{Ethical Considerations}\label{sec:ethics}
 OpenTrading produces analysis that a user may act on with real money, so its main ethical risks are a wrong or misread recommendation, the exposure of private data and a biased comparison with other harnesses.
 
 The first risk is harm from a recommendation: a user may lose money by trusting a wrong call.
-Since version 0.5.1 the harness may recommend buying, holding or selling, but the decision stays with the user.
+The harness may recommend buying, holding or selling, but the decision stays with the user.
 The model must give the reasons, the main risks and what would prove the call wrong, and no built-in tool places orders.
 Requests to manipulate prices, trade on inside information or spread rumours are refused.
 The documentation states that the harness is research software, not an investment advisory service.

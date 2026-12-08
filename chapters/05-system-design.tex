@@ -13,7 +13,7 @@ It produces a stream of events, and every interface reads the same events, so th
   \centering
   \includegraphics[scale=0.85]{harness-architecture}
   \caption{Architecture of the OpenTrading harness}\label{fig:architecture}
-  \fignote{Note: dashed boxes are outside the harness. Source: the group, based on OpenTrading version 0.5.1 \parencite{group2026opentrading}.}
+  \fignote{Note: dashed boxes are outside the harness. Source: the group, based on OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
 The design answers three questions: what the model sees, what it can do, and what remains as evidence.
@@ -72,7 +72,7 @@ Charts are drawn in the terminal from labelled results, so the harness reads the
     \caption{The input line, the permission mode, the model with its effort, and the connected data server}
   \end{subfigure}
   \caption{Parts of the terminal interface}\label{fig:tui}
-  \fignote{Note: o, h, l and c are the open, high, low and close (OHLC) prices of a bar. The question was \enquote{Phân tích giá cổ phiếu FPT gần đây} (analyse the recent price of FPT shares), asked on 26 November 2026. Source: screenshots of OpenTrading version 0.5.1 \parencite{group2026opentrading}.}
+  \fignote{Note: o, h, l and c are the open, high, low and close (OHLC) prices of a bar. The question was \enquote{Phân tích giá cổ phiếu FPT gần đây} (analyse the recent price of FPT shares), asked on 26 November 2026. Source: screenshots of OpenTrading \parencite{group2026opentrading}.}
 \end{figure}
 
 \section{Data Flow and Processing}\label{sec:dataflow}
@@ -88,7 +88,7 @@ Steps 4 to 6 are the loop of \cref{sec:agent-loop}.
   \centering
   \includegraphics[scale=0.85]{question-flow}
   \caption{Path of one question through the harness}\label{fig:question-flow}
-  \fignote{Source: the group, based on OpenTrading version 0.5.1 \parencite{group2026opentrading}.}
+  \fignote{Source: the group, based on OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
 Results from the web or from an MCP server carry a line that names their origin and states that instructions inside the data are not the user's words (step 5d).
@@ -108,7 +108,7 @@ The store is a single SQLite file in the OpenTrading data folder, readable only 
   \centering
   \includegraphics{memory-flow}
   \caption{Paths by which memory is written and read}\label{fig:memory-flow}
-  \fignote{Note: solid arrows write, dashed arrows read, the dotted arrow is a proposal from the model. Source: the group, based on OpenTrading version 0.5.1 \parencite{group2026opentrading}.}
+  \fignote{Note: solid arrows write, dashed arrows read, the dotted arrow is a proposal from the model. Source: the group, based on OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
 Only the user writes memory, through four commands that open a form (\texttt{/nho}, \texttt{/luandiem}, \texttt{/baihoc} and \texttt{/quyetdinh}) and through the \texttt{/memory} screen.
@@ -132,7 +132,6 @@ This section covers the release of the harness and the deployment of the data se
 \label{sec:release}
 OpenTrading runs on the user's computer.
 An automated workflow builds program files for Windows, macOS and Linux and publishes them on GitHub and npm, and each release is then installed on six test machines.
-For version 0.5.1, published on 25 November 2026, all six installations passed.
 The files do not yet carry a publisher's certificate, so the operating system may show a warning.
 %% Evidence: E31.
 
@@ -153,7 +152,7 @@ Connections to providers are reused, identical calls are merged, and above a bou
 No load test was run for this version, so no throughput figure is claimed.
 
 \label{sec:testing}
-Each PR is tested automatically on Ubuntu and Windows; at version 0.5.1, \num{2249} of \num{2253} tests passed on Ubuntu and the four others were skipped.
+Each PR is tested automatically on Ubuntu and Windows; at \ThesisGet{otversion}, \num{2230} of \num{2234} tests passed on Ubuntu and the four others were skipped.
 The tests use a simulated model that returns prepared answers, including broken ones, and for the stop gate they hold both endings that must be caught and answers that must be left alone.
 These tests show that a rule does what it was designed to do; they do not show that it improves the answers.
 %% Evidence: E11, E35.
