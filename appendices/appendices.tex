@@ -1,26 +1,42 @@
 \Appendices
 
 \section{Appendix - Program Code}\label{sec:app-code}
-This appendix gives a short excerpt of the group's source code, copied without change; the full code is in the public repositories of \cref{tab:repositories}.
+This appendix gives short excerpts of the group's source code; the full code is in the public repositories of \cref{tab:repositories}.
 
-\Cref{lst:envelope} builds the shared envelope in which the data server returns its results (\cref{sec:tool-exposure}).
+\Cref{lst:envelope} builds the envelope in which the data server returns its results (\cref{sec:tool-exposure}); it is copied from \texttt{src/opentrading\_mcp/schemas.py} at tag v0.5.0a with its docstring and one comment left out, and one line wrapped.
 
-\begin{lstlisting}[language=Python,caption={The shared answer envelope, from opentrading-mcp \parencite{group2026opentradingmcp}},label={lst:envelope},breakatwhitespace=true]
-has_data = data not in (None, {}, [], ())
-body: dict[str, Any] = {
-    "data": normalize_dates(data),
-    "provenance": {
-        "source": source,
-        "as_of": utc_now_iso(),
-        "timezone": TIMEZONE,
-    },
-    "warnings": warnings or [],
-    "availability": availability or ("available" if has_data else "empty"),
-}
-if body["availability"] == "unavailable":
-    body.update(failure_fields(data, body["warnings"]))
-if data_time is not None:
-    body["provenance"]["data_time"] = data_time
+\begin{lstlisting}[language=Python,caption={The answer envelope, from opentrading-mcp \parencite{group2026opentradingmcp}},label={lst:envelope},breakatwhitespace=true]
+def make_envelope(
+    data: Any,
+    source: str,
+    warnings: list[str] | None = None,
+    availability: str | None = None,
+    page: dict[str, Any] | None = None,
+    error: dict[str, Any] | None = None,
+    data_time: str | None = None,
+) -> dict[str, Any]:
+    source = _SOURCE_ALIASES.get(source, source)
+    has_data = data not in (None, {}, [], ())
+    body: dict[str, Any] = {
+        "data": normalize_dates(data),
+        "provenance": {
+            "source": source,
+            "as_of": utc_now_iso(),
+            "timezone": TIMEZONE,
+        },
+        "warnings": warnings or [],
+        "availability": availability
+            or ("available" if has_data else "empty"),
+    }
+    if body["availability"] == "unavailable":
+        body.update(failure_fields(data, body["warnings"]))
+    if data_time is not None:
+        body["provenance"]["data_time"] = data_time
+    if page is not None:
+        body["page"] = page
+    if error is not None:
+        body["error"] = error
+    return body
 \end{lstlisting}
 
 \Cref{alg:tool-search} gives the ranking of the tool search (\cref{sec:tool-search}).
@@ -45,8 +61,8 @@ Vietnamese phrases such as \enquote{lịch sử giá} (price history) are transl
 \end{algorithm}
 %% Evidence: E23.
 
-\section{Appendix - Other if needed}\label{sec:app-other}
-\Cref{tab:repositories} lists where the products of the project can be found.
+\section{Appendix - Project Repositories}\label{sec:app-other}
+\Cref{tab:repositories} lists where the products of the project can be found; each repository carries the tag v0.5.0a for the version described in this report.
 
 \begin{table}[H]
   \centering
@@ -55,10 +71,9 @@ Vietnamese phrases such as \enquote{lịch sử giá} (price history) are transl
     \toprule
     {Product} & {Version described} & {Repository}\\
     \midrule
-    OpenTrading & \ThesisGet{otversion} & \url{https://github.com/FinDaHuman/OpenTrading}\\
-    opentrading-mcp & state of 24 November 2026 & \url{https://github.com/DoanDuyLong212/opentrading-mcp}\\
-    opentrading-benchmark & study 4.7 & \url{https://github.com/DoanDuyLong212/opentrading-benchmark}\\
+    OpenTrading & \ThesisGet{otversion} & \href{https://github.com/FinDaHuman/OpenTrading/tree/v0.5.0a}{github.com/FinDaHuman/OpenTrading}\\
+    opentrading-mcp & v0.5.0a & \href{https://github.com/DoanDuyLong212/opentrading-mcp/tree/v0.5.0a}{github.com/DoanDuyLong212/opentrading-mcp}\\
+    opentrading-benchmark & v0.5.0a (study 4.7) & \href{https://github.com/DoanDuyLong212/opentrading-benchmark/tree/v0.5.0a}{github.com/DoanDuyLong212/opentrading-benchmark}\\
     \bottomrule
   \end{tabularx}
-  \fignote{Source: the group.}
 \end{table}

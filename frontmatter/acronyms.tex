@@ -1,4 +1,19 @@
 \FrontSection*{Definition and Acronyms}
+\begin{acronymtable}[Term]
+\acro{Agent harness}{The program around a language model that decides what the model sees, which tools it may call and when its answer counts as finished}
+\acro{Agent loop}{The cycle in which the model reasons, calls tools and reads their results until it answers}
+\acro{Envelope}{The common form in which opentrading-mcp returns every result, stating availability, source, time and, where checked, units (\cref{sec:tool-exposure})}
+\acro{Figure tracing}{The check that each figure of an answer is written as one of the numbers that the model has read (\cref{eq:tracing})}
+\acro{Judge}{The language model that grades each benchmark answer against the correct answer}
+\acro{Notebook}{The memory provider that sends presentation styles, theses and lessons to the main agent when the user turns it on}
+\acro{Skill}{A written method for one kind of analysis, which the model loads when a question needs it}
+\acro{Stop gate}{The rules in code that check the last step of a turn and send back an answer that is not finished (\cref{tab:stop-gate})}
+\acro{Sub-agent}{An agent started by the main agent for part of a task, which returns a report}
+\acro{Trial}{One run of one benchmark task in one harness}
+\acro{Ultradesk}{OpenTrading's four multi-agent workflows whose steps are fixed in code (\cref{sec:multi-agent})}
+\acro{Untraced figure}{A figure of an answer that figure tracing cannot match to any number the model has read}
+\end{acronymtable}
+
 \begin{acronymtable}
 \acro{AI}{Artificial Intelligence}
 \acro{API}{Application Programming Interface}
@@ -6,18 +21,16 @@
 \acro{DCF}{Discounted Cash Flow}
 \acro{FRED}{Federal Reserve Economic Data}
 \acro{GDELT}{Global Database of Events, Language and Tone}
-\acro{JSON}{JavaScript Object Notation}
+\acro{HNX30}{Index of 30 large, liquid stocks on the Hanoi Stock Exchange}
 \acro{LLM}{Large Language Model}
 \acro{MCP}{Model Context Protocol}
 \acro{OHLC}{Open, High, Low, Close (prices of a bar)}
 \acro{P/E}{Price-to-Earnings ratio}
 \acro{PR}{Pull Request}
-\acro{ROE}{Return on Equity}
 \acro{RQ}{Research Question}
 \acro{SDK}{Software Development Kit}
 \acro{SQL}{Structured Query Language}
 \acro{TUI}{Terminal User Interface}
-\acro{Ultradesk}{OpenTrading's four multi-agent workflows whose steps are fixed in code (\cref{sec:multi-agent})}
-\acro{USD}{United States Dollar}
+\acro{VN30}{Index of the 30 largest, most liquid stocks on the Ho Chi Minh City Stock Exchange}
 \acro{WBS}{Work Breakdown Structure}
 \end{acronymtable}

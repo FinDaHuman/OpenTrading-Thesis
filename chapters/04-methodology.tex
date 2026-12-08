@@ -40,7 +40,24 @@ Many of these rules are standard in agent harnesses; others were adapted or desi
 \Cref{tab:standard-vs-finance} separates the two, names the origin of each idea and links each part to the problem it addresses.
 The standard parts are summarised first; the parts specific to finance, which are the contribution of the project, are described in detail afterwards.
 
-\begin{table}[htb]
+\label{sec:agent-loop}
+\label{sec:tool-search}
+\label{sec:permissions}
+\label{sec:multi-agent}
+The standard parts follow established designs.
+OpenTrading handles each user message in one turn, in which the model reasons, calls tools and reads their results in the ReAct pattern \parencite{yao2023react}; the basic loop comes from a library \parencite{vercelndloop}, and the group added the rules of \cref{alg:turn}.
+Three failure limits keep a model from repeating a call that fails \parencite{qin2024toolllm}: after four steps in a row with only failed calls the model is reminded of the failures, and after eight the tools are switched off for one step; the same call made three times in a row is put to the user; and a data server whose connection fails three times in a row is paused for a minute.
+%% Evidence: E25, E26, E69.
+With 174 data tools and the harness's own tools, sending every definition in every request would take a large share of the context \parencite{qin2024toolllm}, so tools are deferred once there are more than 40 of them or once they would take more than \qty{10}{\percent} of the context, and the model loads them through a search tool (\cref{alg:tool-search} in \cref{sec:app-code}).
+%% Evidence: E23.
+In the grounded mode used without a user, every argument of a data tool is checked against the schema that the server declares before the call is sent \parencite{yao2024taubench}.
+%% Evidence: E24.
+Every tool call passes a permission gate with the four modes of \cref{tab:permission-modes}, ideas taken from Claude Code \parencite{anthropicndmodes,anthropic2026auto}; in the auto mode a second model reviews actions without seeing tool results, so that text planted in data cannot persuade it \parencite{greshake2023injection}.
+%% Evidence: E28.
+A long task can be handed to sub-agents, which receive a form with the purpose, the known facts and the questions and return a report \parencite{anthropic2025multiagent}; Ultradesk fixes the division of work for four recurring tasks in code rather than leaving it to the model \parencite{anthropic2024agents}, after TradingAgents for the debate \parencite{xiao2024tradingagents}.
+%% Evidence: E29.
+
+\begin{table}[H]
   \centering
   \caption{Standard parts of an agent harness and the parts adapted or designed for financial research}\label{tab:standard-vs-finance}
   \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} L >{\raggedright\arraybackslash}p{0.09\textwidth}@{}}
@@ -67,23 +84,6 @@ The standard parts are summarised first; the parts specific to finance, which ar
   \fignote{Note: Problem refers to the numbering of \cref{sec:problem}.}
 \end{table}
 %% Evidence: E12, E23--E29, E44.
-
-\label{sec:agent-loop}
-\label{sec:tool-search}
-\label{sec:permissions}
-\label{sec:multi-agent}
-The standard parts follow established designs.
-OpenTrading handles each user message in one turn, in which the model reasons, calls tools and reads their results in the ReAct pattern \parencite{yao2023react}; the basic loop comes from a library \parencite{vercelndloop}, and the group added the rules of \cref{alg:turn}.
-Three failure limits keep a model from repeating a call that fails \parencite{qin2024toolllm}: after four steps in a row with only failed calls the model is reminded of the failures, and after eight the tools are switched off for one step; the same call made three times in a row is put to the user; and a data server whose connection fails three times in a row is paused for a minute.
-%% Evidence: E25, E26, E69.
-With 174 data tools and the harness's own tools, sending every definition in every request would take a large share of the context \parencite{qin2024toolllm}, so tools are deferred once there are more than 40 of them or once they would take more than \qty{10}{\percent} of the context, and the model loads them through a search tool (\cref{alg:tool-search} in \cref{sec:app-code}).
-%% Evidence: E23.
-In the grounded mode used without a user, every argument of a data tool is checked against the schema that the server declares before the call is sent \parencite{yao2024taubench}.
-%% Evidence: E24.
-Every tool call passes a permission gate with the four modes of \cref{tab:permission-modes}, ideas taken from Claude Code \parencite{anthropicndmodes,anthropic2026auto}; in the auto mode a second model reviews actions without seeing tool results, so that text planted in data cannot persuade it \parencite{greshake2023injection}.
-%% Evidence: E28.
-A long task can be handed to sub-agents, which receive a form with the purpose, the known facts and the questions and return a report \parencite{anthropic2025multiagent}; Ultradesk fixes the division of work for four recurring tasks in code rather than leaving it to the model \parencite{anthropic2024agents}, after TradingAgents for the debate \parencite{xiao2024tradingagents}.
-%% Evidence: E29.
 
 \begin{table}[H]
   \centering
