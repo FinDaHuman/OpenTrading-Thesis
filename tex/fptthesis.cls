@@ -128,6 +128,9 @@
 \titleformat{name=\chapter,numberless}[hang]{\fpt@hone}{}{0pt}{}
 \titleformat{\section}[hang]{\fpt@htwo}{\rule{0pt}{12.26bp}\fpt@numbox{28.9bp}{\fpt@seclabel}}{0pt}{}
 \titleformat{\subsection}[hang]{\fpt@hthree}{\fpt@numbox{36bp}{\thesubsection}}{0pt}{}
+% a heading never ends a page: it moves to the next page unless five lines fit below it (issue #69)
+\RequirePackage{needspace}
+\AddToHook{cmd/section/before}{\Needspace{6\baselineskip}}
 \iffpt@nobreak
   \titleclass{\chapter}{straight}
   \titlespacing*{\chapter}{0pt}{16.85bp}{-0.35bp}
@@ -208,8 +211,9 @@
 \RequirePackage{colortbl}
 \RequirePackage{siunitx}
 \sisetup{group-separator={,},group-minimum-digits=4,detect-all,table-number-alignment=center}
-\AtBeginEnvironment{tabular}{\small}
-\AtBeginEnvironment{tabularx}{\small}
+% rows a little apart so that long cells stay readable (review of 07/12/2026, issue #69)
+\AtBeginEnvironment{tabular}{\small\renewcommand\arraystretch{1.25}}
+\AtBeginEnvironment{tabularx}{\small\renewcommand\arraystretch{1.25}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
 \newcolumntype{R}{>{\raggedleft\arraybackslash}X}
@@ -362,7 +366,7 @@
   \fpt@gap[16.1bp]{40.1bp}{\sffamily\bfseries\fpt@size{14}{16.1}\ifcsdef{fpt@md@titleauthors}{\fpt@get{titleauthors}}{\fpt@memberlist}}%
   \fpt@gap{55.4bp}{\leftskip53.85bp plus 1fil\rightskip53.85bp plus 1fil\fpt@get{submission}}%
   \par\nointerlineskip\vspace{47.96bp}%
-  {\includegraphics[width=297.25bp,height=66.15bp]{\fpt@logoteacher}\par}%
+  {\includegraphics[height=66.15bp]{\fpt@logoteacher}\par}%
   \fpt@gap{126.6bp}{\fpt@get{degree}}%
   \fpt@gap{24.65bp}{\fpt@get{campus}}%
   \fpt@gap{24.65bp}{\fpt@get{date}}%
