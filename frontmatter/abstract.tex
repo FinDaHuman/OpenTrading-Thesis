@@ -1,11 +1,12 @@
 \FrontTop{Abstract}
 Language-model agents can plan and call tools, but in financial research they still produce wrong figures, the harnesses around them offer no memory designed for an investor's rules and, in Vietnam, the data is scattered over many platforms.
 This project designed and built OpenTrading, an agent harness for financial analysis and market research on Vietnamese equities, as a study of how the program around a model changes its answers.
-The harness takes figures from tool results, runs arithmetic as programs, checks the figures of an answer against the numbers it has read, and keeps the investor's rules in a memory that only the user can change.
+The harness instructs the model to take figures from tool results and to run arithmetic as programs, traces the figures of an answer to the numbers that the model has read, and keeps the investor's rules in a memory that only the user can change.
 A separate data server, opentrading-mcp, collects Vietnamese and global sources behind 175 tools whose results state their availability, source and time.
 With the same model, DeepSeek V4.1 Flash, and a frozen data snapshot, OpenTrading \ThesisGet{otversion} was compared with two general-purpose harnesses, OpenCode and DeepSeek Harness, on 300 tasks.
 OpenTrading answered 279 tasks correctly (\qty{93.0}{\percent}), against 266 for DeepSeek Harness (\qty{88.7}{\percent}) and 245 for OpenCode (\qty{81.7}{\percent}); exact sign tests on paired tasks gave $p=0.015$ and $p=3.1\times10^{-7}$.
 It used about half as many tokens per correct answer.
 %% Evidence: E12, E14, E45, E83.
 The difference came mostly from tasks that depend on rules given in an earlier session, while calculation and retrieval tasks did not separate the harnesses and the checks on figures were tested but not measured by the benchmark.
-Each task ran once, with one model, on tasks written by the group, so the result is a first measurement rather than a general claim.
+Each harness ran each task once, with one model.
+The tasks, including the memory tasks behind most of the difference, were written by the group, so the result is a first measurement rather than a general claim.
