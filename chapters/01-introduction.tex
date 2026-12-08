@@ -3,8 +3,6 @@
 
 \section{Overview}\label{sec:overview}
 \label{sec:project-information}
-The project, \ThesisGet{projectcode}, is carried out by \ThesisGet{group} under the supervision of \ThesisGet{supervisor}; its Vietnamese title is \enquote{\ThesisGet{titlevi}}.
-
 \label{sec:project-overview}
 OpenTrading is an agent harness for financial analysis and market research on Vietnamese equities.
 A harness is the program around a large language model (LLM) that decides what the model sees, which tools it may call and when its answer counts as finished.
@@ -21,13 +19,11 @@ The report covers the management of the work (\cref{ch:management}), existing sy
 \section{Project Background}\label{sec:background}
 The project belongs to the field of artificial intelligence (AI) applied to finance, and within it to the niche of LLM agents for financial research.
 The need is large in Vietnam: at the end of November 2026 domestic investors held about 14.6 million securities trading accounts, almost all of them individual \parencite{thuhuong2026accounts}.
-A retail investor who studies a company has to collect prices, financial statements and news from several platforms and compute ratios from them.
+A retail investor who studies a company collects prices, statements and news from several platforms, computes ratios from them and applies screening rules that change over weeks.
 
-LLM agents can now plan, call tools and read their results in a loop \parencite{xi2025rise,sapkota2026agents}, and work on agents for finance has moved from models trained on financial text to agents with tools and memory \parencite{li2023large,ding2026large}.
-The technology trend that the project follows is the agent harness.
-Research on software engineering agents showed that the program around the model changes what the same model achieves \parencite{yang2024sweagent,wang2025openhands}, and MCP lets one data server serve any harness \parencite{anthropic2024introducing}.
-General-purpose harnesses, however, are designed for software work, and a research assistant for Vietnamese retail investors places different demands on them, which \cref{sec:problem} states.
-OpenTrading applies the harness approach to these demands.
+LLM agents could take on this work, because they plan, call tools and read their results in a loop \parencite{xi2025rise,sapkota2026agents}, and work on agents for finance has moved from models trained on financial text to agents with tools and memory \parencite{li2023large,ding2026large}.
+The technology trend that the project follows is the agent harness: research on software engineering agents showed that the program around the model changes what the same model achieves \parencite{yang2024sweagent,wang2025openhands}, and MCP lets one data server serve any harness \parencite{anthropic2024introducing}.
+General-purpose harnesses, however, are built for software work, and each step of the investor's work meets one of the problems that \cref{sec:problem} states: the figures, the rules kept across sessions and the data.
 
 \section{Project Objective}\label{sec:objective}
 The project is a learning project: its aim is to design and build a harness for financial research and to measure it, not to produce a system that outperforms commercial products.
@@ -42,29 +38,26 @@ Its three objectives, ordered by weight, answer the problems of \cref{sec:proble
 \end{enumerate}
 
 \section{Problem Statement}\label{sec:problem}
-The project addresses three problems that an LLM-based research assistant for Vietnamese retail investors faces.
+The investor's work of \cref{sec:background} meets three problems; \cref{ch:existing} reviews how existing work addresses each of them.
 
 \textbf{Problem 1: wrong figures.}
 A financial answer is only useful if its figures are right, and LLMs produce wrong figures in two ways.
-First, they make arithmetic errors, because they write digits as text rather than compute them.
-Their sense of numbers is weak: a model may judge 9.11 larger than 9.9 \parencite{yang2025numbercookbook}, and its accuracy on addition changes with how the digits are split into tokens \parencite{singh2024tokenization}.
-On FinanceMATH, a benchmark of financial calculations, GPT-4o reached \qty{60.9}{\percent} accuracy with chain-of-thought prompting, against an estimated \qty{92}{\percent} for human experts \parencite{zhao2024financemath}, and writing the computation as a program gave an average gain of about \qty{15}{\percent} over reasoning in words on three financial question sets in the few-shot setting \parencite{chen2023program}.
-Second, they state figures that no source supports, a form of the hallucination known from language models in general \parencite{huang2025hallucination}.
-Without tools or examples, Llama2-7B gave stock prices with a mean absolute error of about \num{6358} US dollars, while with a data tool and one example the same model wrote a correct call to the tool in every case \parencite{kang2023deficiency}.
-Even with retrieval from a vector store shared over company filings, GPT-4-Turbo answered 20 of 150 questions incorrectly and failed to answer 101 \parencite{islam2023financebench}.
+First, they make arithmetic errors, because they write digits as text rather than compute them: a model may judge 9.11 larger than 9.9 \parencite{yang2025numbercookbook}, and on FinanceMATH, a benchmark of financial calculations, GPT-4o reached \qty{60.9}{\percent} accuracy against an estimated \qty{92}{\percent} for human experts \parencite{zhao2024financemath}.
+Second, they state figures that no source supports, a form of hallucination \parencite{huang2025hallucination}: even with retrieval from a vector store shared over company filings, GPT-4-Turbo answered 20 of 150 questions incorrectly and failed to answer 101 \parencite{islam2023financebench}.
+An investor who acts on such a figure can lose money, and general-purpose harnesses give the model tools without checking that the figures of its answer come from them (\cref{sec:comparison}).
 
 \textbf{Problem 2: no memory designed for an investor.}
 An investor keeps their own constraints, such as screening rules, together with views on companies, lessons and decisions, and revises them over weeks, so an assistant must apply the current version of each in later sessions.
-Among the harnesses reviewed, memory serves software work or is written by the agent itself: Claude Code loads instruction files that the user writes for coding standards and notes that the agent writes \parencite{anthropicndmemory}, Codex can turn earlier chats into generated memory files \parencite{openaindmemories}, and OpenCode reads a project instruction file \parencite{anomalyndrules}.
-Financial agents such as FinMem and FinCon also write their own memory, from market data and reflections, to improve trading decisions \parencite{yu2023finmem,yu2024fincon}.
-When the agent writes memory, text planted in a web page or tool result can become a rule \parencite{greshake2023injection}.
-None of these systems documents a memory whose entries the investor controls and which is designed for research rather than for code or trading.
+Language models do this poorly: in zero-shot settings, most models followed a user's stated preferences in fewer than \qty{10}{\percent} of cases after only ten turns \parencite{zhao2025prefeval}.
+In finance the failure carries risk, because an LLM advisor that captured preferences wrongly could steer investors towards unsuitable assets \parencite{takayanagi2025advisors}.
+Existing harnesses keep memory for software work or let the agent write it (\cref{sec:comparison}).
 
 \textbf{Problem 3: scattered Vietnamese market data.}
 Vietnamese market data is spread over several platforms with their own access rules and units.
 The open-source vnstock library reaches several providers through separate modules, and free users may use only some of them \parencite{vnstockndarchitecture}; broker interfaces such as SSI FastConnect and DNSE OpenAPI require registration and keys \parencite{ssindfastconnect,dnsendopenapi}, and Vietstock grants access to its data interface on request \parencite{vietstockndatafeed}.
 Units differ even within one library: price bars are given in thousands of đồng and quotes in đồng \parencite{vnstockndtrading}.
-Sources also fail, and during the project a data library that the group used was switched off (\cref{sec:risk}); an agent that cannot tell a failed source from an empty result may report missing data as fact.
+An agent that reads these sources directly may mix units, and one that cannot tell a failed source from an empty result may report missing data as fact; the group met such a failure when a library it used was switched off (\cref{sec:risk}).
+No system reviewed offers these sources to an agent through one interface (\cref{sec:comparison}).
 
 These problems lie in the system around the model rather than in the model alone.
 The project therefore tests the hypothesis that, with the same model and the same data tools, a harness which takes figures from tools, computes by program and keeps the investor's rules in user-controlled memory gives more reliable financial answers than a general-purpose harness.
