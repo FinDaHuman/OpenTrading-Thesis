@@ -28,3 +28,4 @@ titlesec
 tools
 unicode-math
 xstring
+needspace
