@@ -48,7 +48,7 @@ The project addresses three problems of LLM-based financial research.
 A financial answer is only useful if its figures are right, and LLMs produce wrong figures in two ways.
 First, they make arithmetic errors, because they generate text by probability rather than compute.
 On FinanceMATH, a benchmark of financial calculations, GPT-4o reached \qty{60.9}{\percent} accuracy with chain-of-thought prompting, against an estimated \qty{92}{\percent} for human experts \parencite{zhao2024financemath}, and writing the computation as a program gave an average gain of about \qty{15}{\percent} over reasoning in words on financial question sets \parencite{chen2023program}.
-Second, they state figures that no source supports.
+Second, they state figures that no source supports, a form of the hallucination known from language models in general \parencite{huang2025hallucination}.
 Without tools, Llama2-7B gave stock prices with a mean absolute error of about \num{6358} US dollars, while the same model reached \qty{100}{\percent} accuracy once it could call a data tool \parencite{kang2023deficiency}.
 Even with retrieval over company filings, GPT-4-Turbo answered 20 of 150 questions incorrectly and failed to answer 101 \parencite{islam2023financebench}.
 

@@ -66,7 +66,9 @@ The harness depends on the data server only through the Model Context Protocol, 
     4 & 28 Sep -- 4 Oct & Demo I: first data server, first skills, basic memory\\
     7 & 19 Oct -- 25 Oct & Demo II; version 0.2.1, the first public release, on 23 October\\
     12 & 23 Nov -- 29 Nov & OpenTrading \ThesisGet{otversion}; benchmark v4.7 completed (300 tasks); Review 1.1 documents submitted\\
-    13 & 30 Nov -- 6 Dec & Review 1.1, held online from 30 November to 3 December; the group presents on 2 December\\
+    13 & 30 Nov -- 6 Dec & Review 1.1 with the faculty board on 2 December; the project is allowed to the first defence\\
+    15 & 14 Dec -- 20 Dec & Final report submitted, one week before the defence (planned)\\
+    16 & 21 Dec -- 27 Dec & First defence before the university committee, expected on 22 December (planned)\\
     \bottomrule
   \end{tabularx}
   \fignote{Note: the weekly plan is given in the separate time plan. Source: the group's time plan and minutes; review schedule of the university; release page of OpenTrading.}
@@ -95,7 +97,8 @@ For risk management, the group tracked risks from week 10 as GitHub issues with 
 \end{table}
 
 \label{sec:quality}
-For quality management, almost every change to the product goes through a PR.
+For quality management, every change to the harness goes through a PR; only four early commits of the first scaffold were pushed directly.
+%% Evidence: E81.
 Each PR runs a type check and tests on Ubuntu and Windows, shell tests on macOS and Linux, a build check and a secret scan for known key patterns.
 Releases also run installer checks on three operating systems.
 The test counts are in \cref{sec:testing}, and the benchmark repository has \num{1199} passing tests of the current study.
@@ -118,4 +121,4 @@ For change management, larger decisions are written down as short decision recor
 Changes to the benchmark plan after it was fixed are recorded as amendments, apart from the grading corrections of \cref{sec:bench-scoring}, so that planned and later analyses stay apart.
 \label{sec:closure}
 At closure, each version of the product ends with a tagged release and its release notes (\cref{sec:release}).
-The project closes after Review 1.1, when the group will apply the board's feedback and submit the final report; lessons learned are in \cref{sec:reflection}.
+After Review 1.1 the group revised this report following the board's feedback, and the project closes with the first defence; lessons learned are in \cref{sec:reflection}.
