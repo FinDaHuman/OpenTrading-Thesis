@@ -53,7 +53,7 @@ It handles a failed request by its cause: it reports an exhausted quota or a wro
 %% Evidence: E30.
 
 \label{sec:tool-exposure}
-OpenTrading reads market data through MCP (\cref{sec:data}), whose specification defines how tools are listed and called \parencite{modelcontextprotocol2025specification}.
+OpenTrading reads market data through MCP, whose specification defines how tools are listed and called \parencite{modelcontextprotocol2025specification}.
 Its MCP client connects to the group's data server, which offers 174 distinct tools and 6 prepared analysis workflows \parencite{group2026opentradingmcp}.
 The model sees these tools next to its own, prefixed with the server's name and deferred as in \cref{sec:tool-search}.
 %% Evidence: E12, E21.
@@ -63,7 +63,7 @@ The envelope states whether the data is available, its source and its time and, 
 When data is missing, it gives the reason and whether a retry may help.
 OpenTrading relies on this envelope: the model can choose its next step instead of stopping or guessing, and the final answer can cite where each number came from.
 
-Each tool of the data server declares whether it only reads data or also writes, and the permission gate (\cref{sec:permissions}) usually lets reading tools run without asking.
+Each tool of the data server declares whether it only reads data or also writes, and the permission gate usually lets reading tools run without asking.
 A permanent permission is tied to the exact server, so another server with a tool of the same name is asked again.
 
 \label{sec:skills}
@@ -73,7 +73,7 @@ A skill is a written method for one kind of analysis, such as a bank's asset qua
 %% Evidence: E44.
 The system prompt lists only the name and purpose of each skill, and the model loads the full method when a question needs it.
 A skill whose data tools are missing is hidden, and Vietnamese phrases kept with each skill let the harness remind the model of a matching skill.
-A specialist agent, for example for valuation, technical analysis or one side of a bull-and-bear debate, is a sub-agent (\cref{sec:multi-agent}) with its own instructions; most of them have only tools that read data.
+A specialist agent, for example for valuation, technical analysis or one side of a bull-and-bear debate, is a sub-agent with its own instructions; most of them have only tools that read data.
 The valuation agent, for instance, must compute both a simple discounted cash flow (DCF) and a comparison with peers, and must test how far the value moves with its main assumption.
 
 \label{sec:interface}

@@ -7,7 +7,7 @@ The objectives of \cref{sec:objective} are turned into three research questions 
   \item[RQ1.~] Can a harness enforce in code, and not only ask in its prompt, that the figures of a financial answer come from tool results or from programs (problem 1) and that the investor's stored rules reach the model in every turn (problem 2)?
   Measure: for each rule of \cref{sec:algorithm}, automated tests show whether the code behaves as designed (\cref{sec:testing}); the benchmark shows the effect on answers for memory and for refusal tasks (\cref{sec:validation}), while the effect of the stop gate and of figure tracing is not measured.
   \item[RQ2.~] How should a market-data server return the results of many providers so that the agent knows the availability, the source and the time of each figure (problem 3)?
-  Measure: whether every tool replies in one envelope that states them, checked by a contract check that calls the tools with live data and by a test of the stated units of price tools (\cref{sec:tool-exposure,sec:testing}).
+  Measure: whether every tool replies in one envelope that states them, checked by a contract check that calls the tools with live data and by a test of the stated units of price tools.
   \item[RQ3.~] With the same model and the same data, does OpenTrading answer more financial tasks correctly than two general-purpose harnesses, OpenCode and DeepSeek Harness, and with how many tokens?
   Measure: accuracy, an exact sign test on paired results, and time and token use (\cref{sec:metrics}); the answer is in \cref{sec:results}.
 \end{description}
@@ -58,13 +58,13 @@ The standard parts are summarised first; the parts specific to finance, which ar
     Grounding rules & \textcite{kang2023deficiency} & Every figure on prices, statements and the economy must come from a tool result; views on the future only as scenarios & 1\\
     Calculation by program & \textcite{gao2023pal,chen2023program} & Arithmetic-only commands run in the shell without approval; their numbers are looked up in the data read & 1\\
     Stop gate & \textcite{anthropic2025harnesses} & A case for answers that give untraced figures as fetched data when no tool ran & 1\\
-    Figure tracing & The group & Figures of an answer compared with the numbers read, across the scales of per cent, thousands, millions and billions & 1\\
+    Figure tracing & Designed by the group & Figures of an answer compared with the numbers read, across the scales of per cent, thousands, millions and billions & 1\\
     Investor memory & \textcite{packer2023memgpt} & Constraints, theses, lessons and decisions written only by the user and sent to every agent in every turn & 2\\
     Envelope of the data server & MCP \parencite{modelcontextprotocol2025specification} & Availability, source, time and checked units in every result of 174 tools & 3\\
-    Skills & -- & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3\\
+    Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: Problem refers to the numbering of \cref{sec:problem}.}
+  \fignote{Note: problems 1 to 3 are wrong figures, memory for the investor and scattered Vietnamese data.}
 \end{table}
 %% Evidence: E12, E23--E29, E44.
 
@@ -240,7 +240,7 @@ Every path that sends memory to a model consults one policy table, keyed by role
 The memory budget in line 10 of \cref{alg:memory-turn} is counted in tokens and depends on the context size of the model: \num{1000}, 700 or 300 tokens for a context of at least \num{200000} tokens, at least \num{64000} tokens, or less.
 The text is measured in characters, at about four characters per token, hence the factor 4.
 An entry that does not fit is replaced by a pointer rather than cut.
-Edits are checked against the version that the form read, so an outdated form cannot overwrite a newer one, and deletion is logical (\cref{sec:ethics}).
+Edits are checked against the version that the form read, so an outdated form cannot overwrite a newer one, and deletion is logical.
 %% Evidence: E49.
 
 \section{Model Configuration and Validation}\label{sec:validation}
@@ -284,7 +284,7 @@ The environment was set up to give no harness an advantage outside its design:
   \item Every harness saw the same data tools.
   OpenTrading also had its tool for reading the full stored result of an earlier data call (\cref{sec:architecture}) and, in memory tasks, its read-only memory tool.
   Its tool search was off, every command ran without approval inside a sandbox, and no reminders were sent after tool results.
-  Of its grounded mode, only the input check was on (\cref{sec:tool-search}).
+  Of its grounded mode, only the input check was on.
 %% Evidence: E24, E32.
   \item The clock of every harness was set to the snapshot date, so that the snapshot looked current to each harness.
   \item Questions that a harness normally asks its user, such as a request for permission, were answered automatically in the same way.
@@ -357,7 +357,7 @@ The method was implemented in three phases, one for each research question of \c
   \end{tabularx}
   \end{table}
 
-The phases overlapped in time (\cref{sec:milestones}), but each relied on the one before.
+The phases overlapped in time, but each relied on the one before.
 The harness rules needed real figures from the data server, and the benchmark needed a harness that runs without a user.
 Keeping the data server behind MCP let the programs be built and tested separately.
 
@@ -375,7 +375,7 @@ The harness may recommend buying, holding or selling, but the decision stays wit
 The model must give the reasons, the main risks and what would prove the call wrong, and no built-in tool places orders.
 Requests to manipulate prices, trade on inside information or spread rumours are refused, and the documentation states that the harness is research software, not an investment advisory service.
 These safeguards rest partly on instructions that a model may not follow (\cref{sec:grounding-rules}), so they reduce the risk rather than remove it.
-A figure that matches its tool result (\cref{sec:figure-tracing}) is still wrong if the source is wrong, so the model is told to date figures that may be out of date and to point the user to the official source.
+A figure that matches its tool result is still wrong if the source is wrong, so the model is told to date figures that may be out of date and to point the user to the official source.
 
 The second concerns private data, such as what a person owns and plans.
 Keys, sessions and memory stay on the user's machine, the user chooses the model provider, and only the user decides what memory holds; the investor's decisions are never sent to the model (\cref{sec:memory-flow}).
@@ -384,10 +384,10 @@ The question, the tool results and the memory placed in the prompt must still go
 %% Evidence: E15, E45.
 
 The harness is released under the Apache 2.0 licence and the data server under the MIT licence.
-These licences give no right to market data, whose use follows the terms of each provider (\cref{sec:data}).
+These licences give no right to market data, whose use follows the terms of each provider.
 The group used the data only for research and study.
 
 The group used AI tools, namely Claude Code, OpenAI Codex and ChatGPT, mainly to write and fix code.
-This code reached the main branch through PRs that need one approval, although administrators can bypass this rule (\cref{sec:quality}).
+This code reached the main branch through PRs that need one approval, although administrators can bypass this rule.
 The group is responsible for all code and text.
 %% Evidence: E35.
