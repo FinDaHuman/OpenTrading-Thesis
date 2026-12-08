@@ -15,7 +15,7 @@ RQ1 is the main question, as it matches the objective with the largest weight; R
 The harness is judged on whether its figures and conclusions match the data, not on market returns.
 
 \section{Data Collection and Preprocessing}\label{sec:data}
-OpenTrading stores no market data itself; it reads the data through MCP from the group's data server, opentrading-mcp, which offers 174 distinct tools \parencite{group2026opentradingmcp}.
+OpenTrading stores no market data itself; it reads the data through MCP from the group's data server, opentrading-mcp, which offers 175 distinct tools \parencite{group2026opentradingmcp}.
 %% Evidence: E12.
 The server collects the following sources behind one interface:
 \begin{enumerate}
@@ -48,7 +48,7 @@ The standard parts follow established designs.
 OpenTrading handles each user message in one turn, in which the model reasons, calls tools and reads their results in the ReAct pattern \parencite{yao2023react}; the basic loop comes from a library \parencite{vercelndloop}, and the group added the rules of \cref{alg:turn}.
 Three failure limits keep a model from repeating a call that fails \parencite{qin2024toolllm}: after four steps in a row with only failed calls the model is reminded of the failures, and after eight the tools are switched off for one step; the same call made three times in a row is put to the user; and a data server whose connection fails three times in a row is paused for a minute.
 %% Evidence: E25, E26, E69.
-With 174 data tools and the harness's own tools, sending every definition in every request would take a large share of the context \parencite{qin2024toolllm}, so tools are deferred once there are more than 40 of them or once they would take more than \qty{10}{\percent} of the context, and the model loads them through a search tool (\cref{alg:tool-search} in \cref{sec:app-code}).
+With 175 data tools and the harness's own tools, sending every definition in every request would take a large share of the context \parencite{qin2024toolllm}, so tools are deferred once there are more than 40 of them or once they would take more than \qty{10}{\percent} of the context, and the model loads them through a search tool (\cref{alg:tool-search} in \cref{sec:app-code}).
 %% Evidence: E23.
 In the grounded mode used without a user, every argument of a data tool is checked against the schema that the server declares before the call is sent \parencite{yao2024taubench}.
 %% Evidence: E24.
@@ -77,7 +77,7 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
     Stop gate & \textcite{anthropic2025harnesses} & A case for answers that give untraced figures as fetched data when no tool ran & 1\\
     Figure tracing & Designed by the group & Figures of an answer compared with the numbers read, across the scales of per cent, thousands, millions and billions & 1\\
     Investor memory & \textcite{packer2023memgpt} & Constraints, theses, lessons and decisions written only by the user and sent to every agent in every turn & 2\\
-    Envelope of the data server & MCP \parencite{modelcontextprotocol2025specification} & Availability, source, time and checked units in every result of 174 tools & 3\\
+    Envelope of the data server & MCP \parencite{modelcontextprotocol2025specification} & Availability, source, time and checked units in every result of 175 tools & 3\\
     Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3\\
     \bottomrule
   \end{tabularx}
