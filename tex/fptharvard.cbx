@@ -1,6 +1,9 @@
 %% fptharvard.cbx -- in-text citations of the Curtin Harvard guide.
 \ProvidesFile{fptharvard.cbx}[2026/11/25 v1.0 Harvard (Curtin) citation style]
 \RequireCitationStyle{authoryear-comp}
+% authoryear.cbx turns uniquename and uniquelist on, which would print "(Qin, Y., Hu, S. et al. 2024)";
+% the guide adds initials only when family names alone would be ambiguous: (Hamilton, C.L. 1994), (Leeder et al. 1996)
+\ExecuteBibliographyOptions{uniquename=mininit,uniquelist=false}
 \ExecuteBibliographyOptions{sortcites=true,autocite=inline,ibidtracker=false}
 \newif\iffpt@nocomma
 % (Madden & Hogan, 1997) but Madden and Hogan (1997)
