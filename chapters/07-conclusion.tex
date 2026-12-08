@@ -4,7 +4,7 @@
 \section{Summary of Findings}\label{sec:summary}
 The project built OpenTrading \ThesisGet{otversion}, a harness for financial research on Vietnamese equities, and compared it with two general-purpose harnesses; its findings follow the three problems of \cref{sec:problem}.
 
-For wrong figures (problem 1), the harness takes figures from tool results, runs arithmetic as programs and checks the figures of its answers against the numbers it has read, and these rules pass their automated tests.
+For wrong figures (problem 1), the harness instructs the model to take figures from tool results and to run arithmetic as programs, and it traces the figures of each answer to the numbers that the model has read; these parts pass their automated tests.
 The benchmark did not measure their effect: calculation and lookup tasks did not separate the harnesses, no harness gave a number where the data does not exist, and the stop gate never acted.
 
 For the investor's memory (problem 2), the effect was measured.
@@ -13,14 +13,15 @@ OpenTrading applied the rules that the user had given in earlier sessions in 58 
 For scattered Vietnamese data (problem 3), one data server collects the providers behind 175 tools whose results state their availability, source and time.
 Units are stated only for the checked price tools, and the live contract check has no recorded run, so the second objective was met in part.
 
-Overall, OpenTrading answered 279 of 300 tasks correctly, against 266 for DeepSeek Harness and 245 for OpenCode, with differences supported by an exact sign test, and used about half the tokens per correct answer.
+Overall, OpenTrading answered 279 of 300 tasks correctly, against 266 for DeepSeek Harness and 245 for OpenCode, with differences significant at the 5 per cent level in an exact sign test, and used about half the tokens per correct answer.
 The harness changed the answers most where the task needed information that the model cannot recover from the data; on buy, hold or sell calls none of the three did better than always answering \enquote{sell}.
 %% Evidence: E11, E12, E13, E39, E45, E72, E75, E83.
 
 \section{Contributions and Reflections on the Project}\label{sec:contributions}
 The project makes three contributions.
 \begin{enumerate}
-  \item An open-source harness for research on Vietnamese equities, released under the Apache 2.0 licence, whose rules ask the model to take each figure from a tool result, place no orders and keep only the memory that the user decides (\cref{sec:algorithm}).
+  \item An open-source harness for research on Vietnamese equities, released under the Apache 2.0 licence (\cref{sec:algorithm}).
+  It asks the model to take each figure from a tool result, traces the figures of its answers, has no built-in tool that places orders and keeps a memory that only the user can change.
   \item A market-data server, released under the MIT licence, that collects Vietnamese and global sources behind one envelope, so that a missing figure is reported as missing (\cref{sec:tool-exposure}).
   \item A comparison of three harnesses on financial tasks that held the model and the data fixed and reported token use next to accuracy (\cref{sec:validation}).
 \end{enumerate}
