@@ -22,10 +22,10 @@ lastpage
 latexmk
 lualatex-math
 multirow
+needspace
 pdftexcmds
 siunitx
 titlesec
 tools
 unicode-math
 xstring
-needspace
