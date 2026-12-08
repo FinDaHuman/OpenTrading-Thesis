@@ -6,37 +6,59 @@ This section describes the architecture of the harness, its model layer, its con
 
 \label{sec:architecture}
 \Cref{fig:architecture} shows the parts of the harness and the programs it talks to.
-The agent loop connects them.
-It produces a stream of events, and every interface reads the same events, so the terminal and the evaluation run the same loop.
+Three interfaces, the terminal, a one-shot command and the evaluation runner, send a message to the agent loop and read the same stream of events from it, so the terminal and the benchmark run the same loop.
+Below the loop, prompt assembly builds the system part of each request, the sub-agents and Ultradesk run delegated work, and the model layer sends the request to the provider.
+Every tool call goes through the tool registry, which checks the input, applies the permission gate and limits the time and size of the result, and then reaches either a built-in tool or the MCP client.
+The MCP client connects to opentrading-mcp and to any other MCP server, the memory reads the investor's entries from the local store, and the local store keeps sessions, the full results of data calls and the configuration.
 
 \begin{figure}[H]
   \centering
   \includegraphics[scale=0.85]{harness-architecture}
   \caption{Architecture of the OpenTrading harness}\label{fig:architecture}
-  \fignote{Note: dashed boxes are outside the harness. Source: the group, based on OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+  \fignote{Note: dashed boxes are outside the harness. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
-The design answers three questions: what the model sees, what it can do, and what remains as evidence.
-The model sees a system prompt built in layers, from the core rules to the user's profile and constraints and the list of skills.
-The earlier layers rarely change, so the provider can reuse its cache.
-The model can use built-in tools and the tools of MCP servers, which are registered in the same form, and the permission gate decides on each call.
-As evidence, the results of MCP tools are kept in full in a file during a session, so a figure can still be traced after the conversation has been shortened.
-A JSON result with numbers also receives a label, which a chart can use instead of numbers copied by the model.
+The provider's interface only receives text and returns text and requests to call tools, so everything that the model knows in a request is put there by the harness.
+\Cref{tab:request} lists what one request contains, in the order in which it is sent.
+The system part comes first and changes least, so that the provider can reuse the cached prefix of earlier requests; prompt assembly builds only this part, and the agent loop adds the conversation.
+
+\begin{table}[H]
+  \centering
+  \caption{Contents of one request from OpenTrading to the model, in the order sent}\label{tab:request}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth} L >{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+    \toprule
+    {Part} & {Content} & {Changes}\\
+    \midrule
+    System, fixed & Core rules and their order of priority; guide to the tools; rules for citing figures; investor profile; the user's constraints; memory policy; style guide & When the user edits the profile, the constraints or the prompt files\\
+    System, per session & Skills that are always on; catalogue of skills (name and purpose); names of deferred tools; instructions of MCP servers & When skills or tools change\\
+    Context & Index of memory entries; full text of the active skill, placed before the first user message & Every request\\
+    Conversation & Earlier messages of the session (history $H$), with old tool results replaced by short notes after compaction & Every turn\\
+    Reminders & Trading session and market clock; memory relevant to the subjects in focus; open tasks; skill suggestions, placed before the new message & Only when they change\\
+    Current turn & The user's message, then the model's tool calls and their results in this turn & Every step\\
+    \bottomrule
+  \end{tabularx}
+  \fignote{Note: the investor profile, presentation styles, theses and lessons are sent only to the main agent; sub-agents receive the constraints and their own instructions. Source: OpenTrading \ThesisGet{otversion}, \texttt{src/core/prompt/assemble.ts} \parencite{group2026opentrading}.}
+\end{table}
+%% Evidence: E82.
+
+The model can call built-in tools and the tools of MCP servers, which are registered in the same form, and the permission gate decides on each call.
+The results of MCP tools are kept in full in a file during a session, so a figure can still be traced after old results have been removed from the conversation.
+A result that contains numbers is also given an identifier, so that a chart is drawn from the stored numbers rather than from numbers copied by the model.
 %% Evidence: E10, E34.
 
 \label{sec:model-layer}
 The harness is not tied to one model.
-It reads each model's context size and abilities from a public catalogue \parencite{modelsdevndcatalogue} and connects to many providers or to any interface compatible with that of OpenAI.
+It reads each model's context size and abilities from a public catalogue \parencite{modelsdevndcatalogue} and connects to 14 providers through their own packages or to any interface compatible with that of OpenAI.
 It handles a failed request by its cause: it reports an exhausted quota or a wrong key at once, and it retries a rate limit or a network error.
 %% Evidence: E30.
 
 \label{sec:tool-exposure}
 OpenTrading reads market data through MCP (\cref{sec:data}), whose specification defines how tools are listed and called \parencite{modelcontextprotocol2025specification}.
-Its MCP client connects to the group's data server, which offers \num{175} tools and 6 prepared analysis workflows \parencite{group2026opentradingmcp}.
+Its MCP client connects to the group's data server, which offers 174 distinct tools and 6 prepared analysis workflows \parencite{group2026opentradingmcp}.
 The model sees these tools next to its own, prefixed with the server's name and deferred as in \cref{sec:tool-search}.
 %% Evidence: E12, E21.
 
-The server returns its answers in one envelope, the shared answer contract of the second objective (\cref{sec:objective}).
+The server returns its answers in one envelope, the answer contract of the second objective (\cref{sec:objective}); \cref{lst:envelope} in \cref{sec:app-code} gives the code that builds it.
 The envelope states whether the data is available, its source and its time and, for the tools whose units have been checked, the units of prices.
 When data is missing, it gives the reason and whether a retry may help.
 OpenTrading relies on this envelope: the model can choose its next step instead of stopping or guessing, and the final answer can cite where each number came from.
@@ -72,7 +94,7 @@ Charts are drawn in the terminal from labelled results, so the harness reads the
     \caption{The input line, the permission mode, the model with its effort, and the connected data server}
   \end{subfigure}
   \caption{Parts of the terminal interface}\label{fig:tui}
-  \fignote{Note: o, h, l and c are the open, high, low and close (OHLC) prices of a bar. The question was \enquote{Phân tích giá cổ phiếu FPT gần đây} (analyse the recent price of FPT shares), asked on 26 November 2026. Source: screenshots of OpenTrading \parencite{group2026opentrading}.}
+  \fignote{Note: o, h, l and c are the open, high, low and close (OHLC) prices of a bar; the question was \enquote{Phân tích giá cổ phiếu FPT gần đây} (analyse the recent price of FPT shares). Source: screenshots of OpenTrading \parencite{group2026opentrading}.}
 \end{figure}
 
 \section{Data Flow and Processing}\label{sec:dataflow}
@@ -88,7 +110,7 @@ Steps 4 to 6 are the loop of \cref{sec:agent-loop}.
   \centering
   \includegraphics[scale=0.85]{question-flow}
   \caption{Path of one question through the harness}\label{fig:question-flow}
-  \fignote{Source: the group, based on OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+  \fignote{Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
 Results from the web or from an MCP server carry a line that names their origin and states that instructions inside the data are not the user's words (step 5d).
@@ -108,7 +130,7 @@ The store is a single SQLite file in the OpenTrading data folder, readable only 
   \centering
   \includegraphics{memory-flow}
   \caption{Paths by which memory is written and read}\label{fig:memory-flow}
-  \fignote{Note: solid arrows write, dashed arrows read, the dotted arrow is a proposal from the model. Source: the group, based on OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+  \fignote{Note: solid arrows write, dashed arrows read, the dotted arrow is a proposal from the model. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
 Only the user writes memory, through four commands that open a form (\texttt{/nho}, \texttt{/luandiem}, \texttt{/baihoc} and \texttt{/quyetdinh}) and through the \texttt{/memory} screen.
