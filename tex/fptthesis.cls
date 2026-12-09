@@ -360,36 +360,35 @@
 % The school's cover without its unused fields (ministry line, "Capstone Project Document",
 % external supervisor), plus what the supervisor's title page added: report type,
 % submission statement, degree, campus and date. \SchoolCover stays for the replica test.
-\newcommand\fpt@coverrow[2]{\fpt@cal{14}{\bfseries #1}&\fpt@cal{11}{#2}\\\hline}
 \newcommand\ThesisCover{%
   \clearpage\thispagestyle{empty}%
   \begingroup\fpt@cal{11}{\fpt@measuremembers}\endgroup
   \begingroup\centering\parskip0pt
-  \vspace*{-12bp}%
+  \vspace*{-6bp}%
   {\includegraphics[width=110.75bp,height=43.19bp]{\fpt@logoschool}\par}%
-  \vspace{40bp}%
-  {\fpt@cal{36}{\bfseries FPT UNIVERSITY}\par}%
-  \vspace{22bp}%
-  {\fpt@cambria\fontsize{20bp}{24bp}\selectfont\fpt@get{reporttype}\par}%
+  \vspace{72bp}%
+  {\fpt@cal{13}{\MakeUppercase{\fpt@get{reporttype}}}\par}%
   \vspace{14bp}%
-  {\color{fptrule}\rule{\textwidth}{0.5bp}\par}%
-  \vspace{16bp}%
-  {\fpt@cambria\fontsize{22bp}{25.8bp}\selectfont\fpt@get{title}\par}%
-  \vspace{30bp}%
-  {\fpt@plaintabtrue\renewcommand\arraystretch{1.6}\setlength\tabcolsep{5.4bp}%
-   \begin{tabular}{|>{\raggedleft\arraybackslash}p{140bp}|>{\raggedright\arraybackslash}p{\dimexpr\textwidth-140bp-4\tabcolsep-3\arrayrulewidth}|}
-   \hline
-   \multicolumn{2}{|c|}{\rule{0pt}{20bp}\fpt@cal{18}{\bfseries\fpt@get{group}}}\\[8bp]\hline
-   \fpt@cal{14}{\bfseries Group Members}&{\fpt@calibri\fontsize{11bp}{17bp}\selectfont\fpt@memberline{1}\newline\fpt@memberline{2}\newline\fpt@memberline{3}\newline\fpt@memberline{4}\par\vspace{3bp}}\\\hline
-   \fpt@coverrow{Supervisor}{\fpt@get{supervisor}}
-   \fpt@coverrow{Capstone Project code}{\fpt@get{projectcode}}
-   \end{tabular}\par}%
-  \vspace{30bp}%
-  {\leftskip36bp plus 1fil\rightskip36bp plus 1fil\fpt@get{submission}\par}%
+  {\color{fptrule}\rule{120bp}{0.8bp}\par}%
+  \vspace{18bp}%
+  {\fpt@cambria\fontsize{24bp}{30bp}\selectfont\fpt@get{title}\par}%
+  \vspace{18bp}%
+  {\color{fptrule}\rule{120bp}{0.8bp}\par}%
+  \vspace{64bp}%
+  {\fpt@cal{14}{\bfseries\fpt@get{group}}\par}%
+  \vspace{10bp}%
+  {\fpt@calibri\fontsize{11bp}{16bp}\selectfont\fpt@plaintabtrue\renewcommand\arraystretch{1}%
+   \begin{tabular}{@{}l@{}}\fpt@memberline{1}\\\fpt@memberline{2}\\\fpt@memberline{3}\\\fpt@memberline{4}\end{tabular}\par}%
+  \vspace{22bp}%
+  {\fpt@calibri\fontsize{12bp}{17bp}\selectfont
+   \textbf{Supervisor:} \fpt@get{supervisor}\par
+   \textbf{Capstone Project code:} \fpt@get{projectcode}\par}%
+  \vspace{26bp}%
+  {\leftskip48bp plus 1fil\rightskip48bp plus 1fil\itshape\fpt@get{submission}\par}%
   \vfill
-  {\fpt@cal{14}{\fpt@get{degree}}\par}\vspace{6bp}%
-  {\fpt@cal{14}{\fpt@get{campus}}\par}\vspace{6bp}%
-  {\fpt@cal{14}{Hanoi, \fpt@get{date}}\par}%
+  {\fpt@cal{12}{\fpt@get{degree}}\par}\vspace{4bp}%
+  {\fpt@cal{12}{\fpt@get{campus}}\par}\vspace{4bp}%
+  {\fpt@cal{12}{Hanoi, \fpt@get{date}}\par}%
   \endgroup\clearpage}
 
 %% ---- Cover page 2: supervisor's title page --------------------------------

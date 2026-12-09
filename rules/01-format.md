@@ -22,7 +22,7 @@
 | Danh sách | Dấu chấm ở 18 pt, chữ ở 36 pt; "1." cho danh sách số | GV |
 | Caption | Nghiêng, căn giữa, "Figure 1." / "Table 1.", đánh số liên tục | GV (style "figure") |
 | Code | Courier New 9, giãn đơn, thụt 0,25 in hai bên, không màu, không khung | GV |
-| Bìa | Một trang (`\ThesisCover`, nhóm chốt 09/12/2026): bìa trường bỏ dòng Bộ GD&ĐT, "Capstone Project Document", GVHD ngoài và ID đề tài; thêm loại báo cáo, câu nộp luận văn, bằng, cơ sở, ngày từ trang tiêu đề của GV. Calibri và Cambria | trường, GV, nhóm |
+| Bìa | Một trang (`\ThesisCover`, nhóm chốt 09/12/2026): thiết kế lại, không khung: logo trường, loại báo cáo, tên đề tài, nhóm, thành viên, GVHD, mã đề tài, câu nộp luận văn, bằng, cơ sở, Hanoi và ngày; bỏ dòng Bộ GD&ĐT, "Capstone Project Document", GVHD ngoài và ID đề tài. Calibri và Cambria | trường, GV, nhóm |
 | Bảng viết tắt | Kẻ ô, hàng đầu nền #FFE8E1; mỗi bảng nằm trọn một trang | trường, nhóm |
 
 Những điểm hai template không quy định, nhóm tự chọn và giữ thống nhất: caption bảng ở trên, caption hình ở dưới;
