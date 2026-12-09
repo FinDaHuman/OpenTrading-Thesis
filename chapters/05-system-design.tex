@@ -29,9 +29,9 @@ The system part comes first and changes least, so that the provider can reuse th
     \toprule
     {Part} & {Content} & {Changes}\\
     \midrule
-    System, fixed & Core rules and their order of priority; guide to the tools; rules for citing figures; investor profile; the user's constraints; memory policy; style guide & When the user edits the profile, the constraints or the prompt files\\
+    System, fixed & Core rules and their order of priority; guide to the tools; rules for citing figures; investor profile; the user's constraints; guide to reading memory, with the presentation styles; style guide & When the user edits the profile, the constraints, the presentation styles or the prompt files\\
     System, per session & Skills that are always on; catalogue of skills (name and purpose); names of deferred tools; instructions of MCP servers & When skills or tools change\\
-    Context & Index of memory entries; full text of the active skill, placed before the first user message & Every request\\
+    Context & Index of memory entries; full text of the active skill, placed before the first user message & When the session starts, a listed entry is deleted, the model tier changes or the conversation is compacted, and when a skill is loaded\\
     Conversation & Earlier messages of the session (history $H$), with old tool results replaced by short notes after compaction & Every turn\\
     Reminders & Trading session and market clock; memory relevant to the subjects in focus; open tasks; skill suggestions, placed before the new message & Only when they change\\
     Current turn & The user's message, then the model's tool calls and their results in this turn & Every step\\
@@ -133,14 +133,15 @@ The store is a single SQLite file in the OpenTrading data folder, readable only 
   \fignote{Note: solid arrows write, dashed arrows read, the dotted arrow is a proposal from the model. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
-Only the user writes memory, through four commands that open a form (\texttt{/nho}, \texttt{/luandiem}, \texttt{/baihoc} and \texttt{/quyetdinh}) and through the \texttt{/memory} screen.
+Only the user writes memory, through four commands that each open a form, \texttt{/nho} for constraints and presentation styles, \texttt{/luandiem} for theses, \texttt{/baihoc} for lessons and \texttt{/quyetdinh} for decisions, and through the \texttt{/memory} screen.
 Every save passes one text check, which refuses over-long text and text that has the form of a key.
 The model can at most end an answer with a suggestion card that opens the same form.
+A user who turns on automatic saving lets a card for a constraint or a presentation style be saved directly, but only when its rule is the user's own words of that turn.
 Constraints are read from the store at the start of every turn, read-only, and go to the main agent and every sub-agent.
-Presentation styles, theses and lessons reach the main agent only through the notebook (\texttt{Sổ ghi nhớ}), a memory provider that the user turns on.
-The text of lessons and the details of theses reach it only through the read-only tool \texttt{memory\_read}.
+Presentation styles, theses and lessons reach the main agent only through the notebook (\texttt{Sổ ghi nhớ}), the optional part of memory that the user turns on.
+The text of lessons and the details of theses reach the main agent only through the read-only tool \texttt{memory\_read}, which the model calls when it needs them.
 Before each turn, memory blocks of earlier turns are checked against the store and deleted entries are masked (step 2 of \cref{fig:question-flow}).
-%% Evidence: E48.
+%% Evidence: E48, E86.
 
 \label{sec:mcp-lifecycle}
 When OpenTrading calls a data tool, the server first checks the caller's access and limits.

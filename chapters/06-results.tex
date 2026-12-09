@@ -75,7 +75,8 @@ These are the conditions of an investor who keeps screening rules and revises th
 %% Evidence: E72.
 
 The trial records suggest that the difference lies in where the current version of a rule comes from.
-OpenTrading reads each constraint from its store at the start of every turn and places it in the system part of the request (\cref{tab:request}), and entries that the user has deleted are masked, so the model does not have to decide which version of a rule is still valid.
+OpenTrading reads the user's rules, stored as constraints, from its store at the start of every turn and places them in the system part of the request (\cref{tab:request}).
+A rule that the user has replaced or withdrawn is no longer in that part, so the model does not have to decide which version of a rule is still valid.
 OpenCode and DeepSeek Harness had to find the rules in the transcript of an earlier session and judge which statement was the latest.
 OpenCode failed mostly at that step, in 22 of its 29 failures (\cref{tab:memory-errors}), while six of the nine failures of DeepSeek Harness were trials without an answer.
 Leaving rule versioning to conversation history therefore causes the model to confuse active, updated and withdrawn constraints, whereas injecting the current store directly into the prompt eliminates that source of error.
@@ -200,11 +201,12 @@ This section answers the three research questions of \cref{sec:rq}, explains whe
 
 \label{sec:rq-answers}
 RQ1 asked whether a harness can enforce in code that figures come from tools or programs and that the investor's stored rules reach the model in every turn.
-For memory the answer is yes, and it was measured: the rules reached the model in every turn by design, and OpenTrading followed the user's earlier rules in 58 of 59 memory tasks.
+For memory the answer is yes for constraints: the code places the current constraints in each request (\cref{alg:memory-turn}), and OpenTrading answered 58 of the 59 memory tasks correctly.
+The benchmark stored only constraints, so theses, lessons and presentation styles were checked by the automated tests alone (\cref{sec:testing}).
 For figures the answer is only in part: taking figures from tools and calculating by program are instructions to the model, while the code traces the figures of an answer and sends it back only when no tool ran (\cref{sec:figure-tracing}).
 These parts pass their tests (\cref{sec:testing}), but the benchmark did not measure their effect: compute and lookup tasks did not separate the harnesses, no harness gave a number on a refusal task, and the stop gate never acted.
 Tool search, the permission gate, skills, sub-agents and Ultradesk were not used in the benchmark.
-%% Evidence: E11, E45, E75.
+%% Evidence: E11, E45, E75, E87.
 
 RQ2 asked how a data server should return the results of many providers.
 The answer is one envelope that states whether the data is available, its source and time and, when data is missing, the reason and whether a retry may help (\cref{sec:tool-exposure}).
@@ -219,14 +221,15 @@ The difference came mostly from the memory tasks, and the limits listed at the e
 
 \label{sec:harness-difference}
 On the compute, lookup and robustness groups (205 of the 300 tasks) the three harnesses were within three tasks of each other, so with the same data tools the harness made little difference there.
-The difference came from the memory group, whose tasks depend on what the user said in an earlier session, which a model cannot recover from the data.
+The difference came from the memory group, whose tasks depend on what the user said earlier in the conversation or in an earlier session, which a model cannot recover from the data.
 The setup of this group suits OpenTrading's memory: its rules were saved in the memory store, while OpenCode and DeepSeek Harness had to recover them from earlier sessions (\cref{sec:bench-design}).
 %% Evidence: E65, E72.
 The investor group shows the opposite limit: a harness can help an answer rest on real data, but it cannot give the model foresight (\cref{sec:scope}).
 
 \label{sec:related-results}
 Research harnesses for software tasks showed that the interface between the model and its tools changes how well an agent performs \parencite{yang2024sweagent}.
-The present results agree, with the effect concentrated in tasks that need state across sessions, which supports the view that long-term memory belongs to the system around the model \parencite{packer2023memgpt}.
+The present results are consistent with this, with the effect concentrated in tasks that need information from earlier sessions.
+This fits the approach of keeping long-term memory in the system around the model \parencite{packer2023memgpt}, although in OpenTrading only the user writes it.
 Calculation did not separate the harnesses here, so the benefit of computing by program reported by earlier work \parencite{gao2023pal,chen2023program} could not be isolated in this benchmark.
 An earlier study found that language models state unsupported financial figures \parencite{kang2023deficiency}; here no harness gave a number on the 11 refusal tasks, which are too few to show whether structured data tools prevent such figures.
 \textcite{kapoor2024agents} argued that evaluations of agents should report cost alongside accuracy; this benchmark reports token use next to accuracy, and the tokens per correct answer differed by a factor of about two.
@@ -251,7 +254,7 @@ The results lead to five recommendations for the harness and its evaluation.
   \item Let figure tracing send answers back in every turn.
   In \ThesisGet{otversion} it sends an answer back only when no tool ran (\cref{tab:stop-gate}); records of real use should first show how often it would reject a correct answer.
   \item Measure each rule on its own, with repeated runs and with one rule switched off at a time (\cref{sec:threats}), and keep the records of the stop gate and of figure tracing with the published results.
-  \item Test memory with tasks written outside the group (\cref{sec:threats}).
+  \item Test memory with tasks written outside the group, including theses, lessons and presentation styles, which this benchmark did not store (\cref{sec:threats}).
   \item Users should treat buy, hold and sell calls as analysis, not as forecasts, and check each figure against the source that the answer names.
   No harness did better than always answering \enquote{sell} in this period (\cref{sec:error-analysis}).
   \item Run the data server's contract check with every change, and state units for every tool that returns an amount (\cref{sec:rq-answers}).
