@@ -7,15 +7,16 @@ The project built OpenTrading \ThesisGet{otversion}, a harness for financial res
 For wrong figures (problem 1), the harness instructs the model to take figures from tool results and to run arithmetic as programs, and it traces the figures of each answer to the numbers that the model has read; these parts pass their automated tests.
 The benchmark did not measure their effect: calculation and lookup tasks did not separate the harnesses, no harness gave a number where the data does not exist, and the stop gate never acted.
 
-For the investor's memory (problem 2), the effect was measured.
-OpenTrading applied the rules that the user had given in earlier sessions in 58 of 59 memory tasks, against 50 for DeepSeek Harness and 30 for OpenCode, and in all 46 tasks where a rule had to outlast its session; the memory tasks were, however, written by the group.
+For the investor's memory (problem 2), the benchmark measured the path of constraints, the only kind of entry that its tasks stored.
+OpenTrading answered 58 of the 59 memory tasks correctly, against 50 for DeepSeek Harness and 30 for OpenCode, and all 46 tasks in which a rule had to outlast its session.
+These tasks were written by the group.
 
 For scattered Vietnamese data (problem 3), one data server collects the providers behind 175 tools whose results state their availability, source and time.
 Units are stated only for the checked price tools, and the live contract check has no recorded run, so the second objective was met in part.
 
 Overall, OpenTrading answered 279 of 300 tasks correctly, against 266 for DeepSeek Harness and 245 for OpenCode, with differences significant at the 5 per cent level in an exact sign test, and used about half the tokens per correct answer.
 The harness changed the answers most where the task needed information that the model cannot recover from the data; on buy, hold or sell calls none of the three did better than always answering \enquote{sell}.
-%% Evidence: E11, E12, E13, E39, E45, E72, E75, E83.
+%% Evidence: E11, E12, E13, E39, E45, E72, E75, E83, E87.
 
 \section{Contributions and Reflections on the Project}\label{sec:contributions}
 The project makes three contributions.
@@ -35,10 +36,9 @@ Third, data sources fail more often than expected, so reporting a failure as a f
 
 \section{Limitations and Future Work}\label{sec:future}
 The limits of the benchmark (\cref{sec:threats}) mean that the figures describe this run rather than a stable ranking, and that the memory result holds for tasks of this kind rather than for memory in general; the scope of the project adds further limits (\cref{sec:scope}).
-Beyond the recommendations of \cref{sec:recommendations}, four directions follow.
+Beyond the recommendations of \cref{sec:recommendations}, three directions follow.
 \begin{enumerate}
-  \item Run a second task set kept apart from development, with several runs per task and more than one model, to show how stable the results are.
-  \item Measure figure tracing and the stop gate on their own, with one rule switched off at a time.
+  \item Run a second task set kept apart from development with more than one model, to show whether the ranking holds.
   \item Have people grade a sample of the answers, to show how far the judge can be trusted.
   \item Study real users, to test memory where rules change over weeks.
 \end{enumerate}

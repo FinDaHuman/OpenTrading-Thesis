@@ -48,7 +48,8 @@ Second, they state figures that no source supports, a form of hallucination \par
 An investor who acts on such a figure can lose money, and general-purpose harnesses give the model tools without checking that the figures of its answer come from them (\cref{sec:comparison}).
 
 \textbf{Problem 2: no memory designed for an investor.}
-An investor keeps their own constraints, such as screening rules, together with views on companies, lessons and decisions, and revises them over weeks, so an assistant must apply the current version of each in later sessions.
+An investor keeps their own constraints, such as screening rules, together with views on companies, lessons and decisions, and revises them over weeks.
+An assistant must therefore apply the current constraints in later sessions and recall the views and lessons that bear on a question.
 Language models do this poorly: in zero-shot settings, most models followed a user's stated preferences in fewer than \qty{10}{\percent} of cases after only ten turns \parencite{zhao2025prefeval}.
 In finance the failure carries risk, because an LLM advisor that captured preferences wrongly could steer investors towards unsuitable assets \parencite{takayanagi2025advisors}.
 Existing harnesses keep memory for software work or let the agent write it (\cref{sec:comparison}).

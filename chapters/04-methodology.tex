@@ -76,7 +76,7 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
     Calculation by program & \textcite{gao2023pal,chen2023program} & Arithmetic-only commands run in the shell without approval; their numbers are looked up in the data read & 1\\
     Stop gate & Designed by the group, after the early-completion failures of \textcite{anthropic2025harnesses} & A case for answers that give untraced figures as fetched data when no tool ran & 1\\
     Figure tracing & Designed by the group & Figures of an answer compared with the numbers read, across the scales of per cent, thousands, millions and billions & 1\\
-    Investor memory & \textcite{packer2023memgpt} & Constraints, theses, lessons and decisions written only by the user and sent to every agent in every turn & 2\\
+    Investor memory & Instruction files of Claude Code \parencite{anthropicndmemory} & Five kinds of entry written only by the user; constraints sent to every agent in every turn, presentation styles, theses and lessons to the main agent only, decisions to no agent & 2\\
     Envelope of the data server & MCP \parencite{modelcontextprotocol2025specification} & Availability, source and time in every result of the 175 tools; units where they have been checked & 3\\
     Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3\\
     \bottomrule
@@ -124,8 +124,10 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
 \label{sec:grounding-rules}
 The parts specific to finance start with the system prompt, which sets the grounding rules in a fixed order of priority.
 The core rules come first, then the working rules of the system, then the user's request in the current turn, and then the default presentation, the investor profile, the active skill and memory.
-A request typed in the current turn therefore applies to that turn even where it differs from a stored rule, while the stored rule itself is unchanged and is sent again in the next turn.
+A request typed in the current turn therefore takes precedence for that turn over the presentation styles, theses and lessons in memory, which stay unchanged in the store.
+Constraints are the exception: they apply even when the user asks to ignore memory, and the model is told to name a constraint that a request would break and to offer another option.
 This order is an instruction to the model, not a check in the code.
+%% Evidence: E86.
 Two rules target the main risk of a financial assistant, a confident answer with a wrong number \parencite{kang2023deficiency}.
 First, every figure on prices, volumes, financial statements or the economy must come from a tool result in the same conversation, and missing data must be named rather than estimated.
 Second, the model must not calculate in its head but run each calculation as a program.
@@ -140,7 +142,7 @@ Two kinds of calculation therefore exist: technical indicators and statistics ar
 An agent may declare its work finished before it is done \parencite{anthropic2025harnesses}, and likewise a model that stops calling tools has not always answered.
 The stop gate checks the last step of a turn with rules in code, without a second model, and has the ten cases of \cref{tab:stop-gate}.
 For each turn it returns one of three verdicts: \textsc{accept} keeps the answer, \textsc{continue} sends the model back with an instruction, and \textsc{give up} ends the turn with a statement that there is no answer.
-The case specific to finance is the last one: an answer that gives figures as fetched data although no tool ran is sent back, because such figures can only come from the model's memory.
+The case specific to finance is the last one: an answer that gives figures as fetched data although no tool ran is sent back, because such figures can then only come from what the model learned in training.
 
 \begin{table}[H]
   \centering
@@ -186,11 +188,10 @@ Tracing cannot show that a figure is correct, since a figure may match by chance
 
 \label{sec:memory}
 Investor memory addresses problem 2.
-An investor states rules, such as not trading on margin, views on a company and lessons, and expects them to hold in later sessions, while the model keeps nothing between sessions.
+An investor sets rules, such as not trading on margin, forms views on companies, draws lessons and records decisions (\cref{tab:memory-kinds}), and expects them to persist across sessions, while a model starts each session with a fresh context \parencite{anthropicndmemory}.
 Memory systems in the literature let the agent write its own memory, from paged tiers \parencite{packer2023memgpt} to stored reflections \parencite{park2023generative,shinn2023reflexion} and self-linked notes \parencite{xu2025amem}, surveys separate working from long-term memory \parencite{sumers2024cognitive,zhang2025survey}, and financial agents write their own memory for trading \parencite{yu2023finmem}.
-OpenTrading makes the opposite choice: only the user can make a memory entry take effect, and the model can only propose one through a card that opens the user's form.
+OpenTrading makes the opposite choice: only the user can save a memory entry, and the model can at most propose one through a suggestion card that opens the memory form (\cref{sec:memory-flow}).
 A rule in memory steers the answers that follow, so if the agent could write memory, text from a web page, a tool result or a sub-agent could become a rule \parencite{greshake2023injection}.
-\Cref{tab:memory-kinds} lists the five kinds of entry.
 
 \begin{table}[H]
   \centering
@@ -199,22 +200,23 @@ A rule in memory steers the answers that follow, so if the agent could write mem
     \toprule
     {Kind} & {Holds} & {Size limit (characters)} & {Sent to}\\
     \midrule
-    Constraint & a rule of the user, such as no margin & \num{200} each, \num{1500} in total & main agent and every sub-agent, every turn\\
+    Constraint & a rule of the user, such as no trading on margin & \num{200} each, \num{1500} in total & main agent and every sub-agent, every turn\\
     \addlinespace[2pt]
     Presentation style & how answers should look & \num{1000} in total & main agent, every turn\\
     \addlinespace[2pt]
-    Investment thesis & view on one subject, its state, up to \num{8} invalidation conditions and a review date & \num{350} line; \num{160} per condition; \num{4000} detail & main agent: name in the index; line when the subject is in focus; detail on request\\
+    Investment thesis & view on one subject, its state, up to \num{8} invalidation conditions and a review date & \num{350} line; \num{160} per condition; \num{4000} detail & main agent: name in the index; line when the subject is in focus; detail through the read tool\\
     \addlinespace[2pt]
-    Lesson & title, summary, exceptions, detail & \num{120} title; \num{320} summary; \num{320} exceptions; \num{4000} detail & main agent: title in the index; text on request\\
+    Lesson & title, summary, exceptions, detail & \num{120} title; \num{320} summary; \num{320} exceptions; \num{4000} detail & main agent: title in the index; text through the read tool\\
     \addlinespace[2pt]
-    Decision & what was done and why, the expectation and what would change the mind & \num{120} action; \num{2000} each other part & never sent\\
+    Decision & what was done and why, the expectation and what would change the user's mind & \num{120} action; \num{2000} each other part & never sent\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: limits count characters after Unicode normalisation; presentation styles, theses and lessons are sent only when the user has turned on the notebook, the memory provider of \cref{sec:memory-flow}. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+  \fignote{Note: limits count characters after Unicode normalisation; presentation styles, theses and lessons are sent only when the user has turned on the notebook, the optional part of memory described in \cref{sec:memory-flow}; the read tool is \texttt{memory\_read}. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 %% Evidence: E49.
 
-Constraints are sent in full on every turn and never cut, so they are kept small; a thesis line is sent only when its subject comes into focus, and its detail only on request.
+Constraints are sent in full on every turn that is not held and are never cut, so they are kept small.
+A thesis line is sent only when its subject comes into focus, and its detail only when the model asks for it.
 Every path that sends memory to a model consults one policy table, keyed by role, which allows only what it lists; decisions have no read entry, so they never reach the model.
 \Cref{alg:memory-turn} gives the memory steps that run before the agent loop of \cref{alg:turn}.
 
@@ -225,23 +227,25 @@ Every path that sends memory to a model consults one policy table, keyed by role
     \Ensure the memory text for this turn, or a held turn
     \State read the constraints from the store, read-only, with a deadline of \qty{2}{\second}
     \State \textbf{if} the read fails \textbf{then} hold the turn, unless the user chooses to run anyway
-    \State \textbf{if} identity $+$ all constraints $+ \min(\text{output limit}, \num{4096})$ tokens $\ge C$ \textbf{then} hold the turn
+    \State \textbf{if} the tokens of the identity prompt and of all constraints, plus $\min(\text{output limit}, \num{4096})$, reach $C$ \textbf{then} hold the turn
     \State \textbf{if} $r$ is a sub-agent \textbf{then} \Return the constraints
     \State mask the memory blocks in the history whose entries were deleted
     \State \textbf{if} the notebook is off \textbf{then} \Return the constraints
-    \State $S \gets$ subjects whose ticker or alias appears in $m$ as a whole word, ignoring case and diacritics
-    \State $F \gets S$ together with the subjects of the two previous typed messages
+    \State $J \gets$ subjects whose ticker or alias appears in $m$ as a whole word, ignoring case and diacritics
+    \State $F \gets J$ together with the subjects of the two previous typed messages
     \State $R \gets$ thesis lines of the subjects in $F$, without those already in the history at the same or a newer version
     \State place the lines of $R$ in order while they fit in \num{5} items and $\min(4 \times \text{memory budget of } t, \num{4000})$ characters; replace a line that does not fit with a pointer to it
-    \State \Return the constraints, the presentation styles, the index of the session and $R$
+    \State \Return the constraints, the presentation styles, the index of memory entries, kept for the session, and $R$
   \end{algorithmic}
 \end{algorithm}
 %% Evidence: E49.
 
 The memory budget in line 10 of \cref{alg:memory-turn} is counted in tokens and depends on the context size of the model: \num{1000}, 700 or 300 tokens for a context of at least \num{200000} tokens, at least \num{64000} tokens, or less.
-The text is measured in characters, at about four characters per token, hence the factor 4.
+The text is measured in characters, with the harness's estimate of four characters per token, hence the factor 4.
 An entry that does not fit is replaced by a pointer rather than cut.
-Edits are checked against the version that the form read, so an outdated form cannot overwrite a newer one, and deletion is logical.
+A held turn is not sent to the model, and the user is told why.
+Each save is checked against the version of the entry that the form loaded, so a form opened on an outdated version cannot overwrite a newer one.
+Deletion is logical: the content of the entry is erased, its identifier is kept, and it is no longer sent to the model.
 %% Evidence: E49.
 
 \section{Model Configuration and Validation}\label{sec:validation}
@@ -290,9 +294,9 @@ The environment was set up to give no harness an advantage outside its design:
   \item The clock of every harness was set to the snapshot date, so that the snapshot looked current to each harness.
   \item Questions that a harness normally asks its user, such as a request for permission, were answered automatically in the same way.
   \item In memory tasks, each harness received the earlier session through its own mechanism, since memory is part of what a harness contributes.
-  For OpenTrading, the benchmark's controller saved each of the user's rules in the memory store through the same path as the user's form, in the user's exact words, and the notebook was on.
+  For OpenTrading, the benchmark's controller saved, updated or deleted each of the user's rules in the memory store through the same path as the user's form, in the user's exact words, and the notebook was on.
   OpenCode could only resume the earlier session, and DeepSeek Harness could resume it and search past sessions with its own tool.
-%% Evidence: E65.
+%% Evidence: E65, E87.
 \end{enumerate}
 
 %% Evidence: E14, E16, E24.
