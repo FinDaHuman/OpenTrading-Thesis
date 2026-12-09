@@ -4,8 +4,8 @@ T = trường (AIP491), G = giáo viên (CS-Thesis Template, Harvard guide, file
 
 | # | Yêu cầu | Nguồn | Đáp ứng ở | Kiểm tra |
 |---|---|---|---|---|
-| 1 | Bìa: Bộ GD&ĐT, FPT University, Capstone Project Document, tên, nhóm, thành viên, GVHD, GVHD ngoài, mã đề tài, Hanoi tháng/năm | T | `\SchoolCover` | replica 14/14 |
-| 2 | Trang tiêu đề: tên, loại báo cáo, tác giả, câu nộp luận văn, logo, bằng, cơ sở, ngày | G | `\SupervisorTitlePage` | replica 77/77 |
+| 1 | Bìa: FPT University, tên, nhóm, thành viên, GVHD, mã đề tài, Hanoi và ngày (bìa trường rút gọn; nhóm chốt 09/12/2026 gộp hai bìa thành một) | T | `\ThesisCover` | duyệt PR; bìa gốc: replica 14/14 |
+| 2 | Trang tiêu đề: loại báo cáo, câu nộp luận văn, bằng, cơ sở, ngày (đưa vào bìa; trang riêng đã bỏ ngày 09/12/2026) | G | `\ThesisCover` | duyệt PR; trang gốc: replica 77/77 |
 | 3 | Project Specification | G | `frontmatter/specification.tex` | duyệt PR |
 | 4 | Abstract | G | `frontmatter/abstract.tex` | duyệt PR |
 | 5 | Table of Contents | T, G | `\TableOfContents` | replica |
