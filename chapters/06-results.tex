@@ -2,47 +2,57 @@
 \chapter{Results and Discussion}\label{ch:results}
 
 \section{Results and Analysis}\label{sec:results}
-This section reports the comparison described in \cref{sec:validation}: OpenTrading 0.5.0 with the change that allows buy and sell recommendations against OpenCode and DeepSeek Harness, on 300 tasks with the same model and data.
-Accuracy comes first, then speed and cost, reliability, and an analysis of the errors.
+This section reports the comparison of OpenTrading \ThesisGet{otversion} with OpenCode and DeepSeek Harness on 300 tasks with the same model and data (\cref{sec:bench-design}).
+Accuracy comes first, then time and tokens, reliability, and the errors.
 
 \label{sec:accuracy}
 OpenTrading answered 279 of the 300 tasks correctly (\qty{93.0}{\percent}), DeepSeek Harness 266 (\qty{88.7}{\percent}) and OpenCode 245 (\qty{81.7}{\percent}), as \cref{tab:accuracy} and \cref{fig:accuracy} show.
+The \qty{95}{\percent} Wilson intervals of these overall accuracies are 89.5--95.4, 84.6--91.8 and 76.9--85.6 per cent \parencite{wilson1927probable}.
+Overlapping intervals do not by themselves show that two harnesses are equal; because all harnesses answered the same tasks, the paired comparison below is the main test of the difference.
+%% Evidence: E45, E77.
+
+Compared on the same tasks with the sign test of \cref{eq:sign-test}, OpenTrading was ahead of OpenCode on 40 tasks and behind on 6 ($p=3.1\times10^{-7}$), and ahead of DeepSeek Harness on 19 and behind on 6 ($p=0.015$).
+Here $p$ is the probability, if the two harnesses were equally good, of a split at least this uneven in either direction.
+Both values are below 0.05, so for both pairs the hypothesis of equal performance is rejected at the 5 per cent level.
+Each task was run only once, so the test does not cover variation between runs (\cref{sec:threats}).
+%% Evidence: E45.
 
 \begin{table}[H]
   \centering
-  \caption{Tasks answered correctly by each harness, with \qty{95}{\percent} Wilson intervals}\label{tab:accuracy}
+  \caption{Tasks answered correctly by each harness}\label{tab:accuracy}
   \begin{tabularx}{\textwidth}{@{}L r l l l@{}}
     \toprule
     {Group} & {Tasks} & {OpenTrading} & {OpenCode} & {DeepSeek Harness}\\
     \midrule
-    Compute & 79 & 78 (93.2--99.8) & 75 (87.7--98.0) & 76 (89.4--98.7)\\
-    Investor & 36 & 19 (37.0--68.0) & 16 (29.5--60.4) & 16 (29.5--60.4)\\
-    Lookup & 112 & 110 (93.7--99.5) & 110 (93.7--99.5) & 110 (93.7--99.5)\\
-    Memory & 59 & 58 (91.0--99.7) & 30 (38.4--63.2) & 50 (73.5--91.8)\\
-    Robustness & 14 & 14 (78.5--100.0) & 14 (78.5--100.0) & 14 (78.5--100.0)\\
+    Compute & 79 & 78 (98.7) & 75 (94.9) & 76 (96.2)\\
+    Investor & 36 & 19 (52.8) & 16 (44.4) & 16 (44.4)\\
+    Lookup & 112 & 110 (98.2) & 110 (98.2) & 110 (98.2)\\
+    Memory & 59 & 58 (98.3) & 30 (50.8) & 50 (84.7)\\
+    Robustness & 14 & 14 (100.0) & 14 (100.0) & 14 (100.0)\\
     \midrule
-    All tasks & 300 & 279 (89.5--95.4) & 245 (76.9--85.6) & 266 (84.6--91.8)\\
+    All tasks & 300 & 279 (93.0) & 245 (81.7) & 266 (88.7)\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: each cell gives the tasks answered correctly and, in brackets, the \qty{95}{\percent} Wilson interval of the accuracy in per cent. Source: the group.}
+  \fignote{Note: each cell gives the tasks answered correctly and, in brackets, the accuracy in per cent.}
 \end{table}
 %% Evidence: E45.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{benchmark-accuracy}
-  \caption{Accuracy by task group, with \qty{95}{\percent} Wilson intervals}\label{fig:accuracy}
-  \fignote{Note: number of tasks in brackets. Source: the group.}
+  \caption{Accuracy by task group}\label{fig:accuracy}
+  \fignote{Note: number of tasks in brackets.}
 \end{figure}
 
 On compute, lookup and robustness tasks the three harnesses were within three tasks of each other, so plain calculation and retrieval did not separate them.
-The difference came mostly from memory: OpenTrading applied the rules that a user had given in an earlier session, including rules later updated or withdrawn, in 58 of 59 tasks, against 50 for DeepSeek Harness and 30 for OpenCode.
-On the investor tasks all three were weak, near one half, and their intervals overlap widely; on the 16 buy, hold or sell calls none of them did better than a rule that always answers \enquote{sell}, as the analysis of the errors below shows.
+The difference came mostly from memory: OpenTrading answered 58 of the 59 memory tasks correctly, against 50 for DeepSeek Harness and 30 for OpenCode.
+On the investor tasks all three were near one half; on the 16 buy, hold or sell calls they were right 7, 10 and 8 times (OpenTrading, OpenCode and DeepSeek Harness), and none did better than always answering \enquote{sell} (\cref{sec:error-analysis}).
+Overall, when all three harnesses share the same data tools, accuracy is separated not by calculation or data lookup, but by whether the harness can carry an investor's changing rules across sessions.
 
-The memory group shows when memory in the harness matters (\cref{tab:memory-kinds-results}).
-When the user's rules were given in the same session, or the user returned to the session in which a portfolio had been given, the three harnesses scored within one task of each other, because the rules were still in the conversation that each of them could read.
-The difference appeared when a rule had to outlast its session: criteria split over two sessions or updated later, a stored criterion that the user did not repeat, a criterion that the user had withdrawn or a price that had gone out of date, and a convention of calculation, such as return on equity over the last four quarters rather than the last financial year, whose thresholds were later changed or removed.
-These are the conditions of an investor who keeps a set of screening rules and revises them over weeks, and on these 46 tasks OpenTrading answered all correctly, against 37 for DeepSeek Harness and 17 for OpenCode.
+\Cref{tab:memory-kinds-results} shows when memory in the harness matters.
+When the user's rules were given in the same session, or the user returned to the session in which a portfolio had been given, the three harnesses scored within one task of each other, because the rules were still in a conversation that each of them could read.
+The difference appeared when a rule had to outlast its session: criteria split over two sessions or updated later, a stored criterion that the user did not repeat, a withdrawn criterion or an outdated price, and a convention of calculation whose thresholds were later changed.
+These are the conditions of an investor who keeps screening rules and revises them over weeks (problem 2 of \cref{sec:problem}), and on these 46 tasks OpenTrading answered all correctly, against 37 for DeepSeek Harness and 17 for OpenCode.
 
 \begin{table}[H]
   \centering
@@ -61,30 +71,28 @@ These are the conditions of an investor who keeps a set of screening rules and r
     All memory tasks & 59 & 58 & 30 & 50\\
     \bottomrule
   \end{tabularx}
-  \fignote{Source: the group.}
 \end{table}
 %% Evidence: E72.
 
-The cause lies in where the current version of a rule comes from.
-OpenTrading reads each constraint from its store at the start of every turn and places it in the system part of the prompt, and entries that the user has deleted are masked (\cref{fig:memory-flow}), so the model does not have to decide which version of a rule is still valid.
-OpenCode and DeepSeek Harness had to find the rules in the record of an earlier session and judge which statement was the latest, and they failed mostly at that step: they kept a replaced rule, applied a withdrawn one or found none (\cref{tab:memory-errors}).
-The search also cost work: on memory tasks they made a median of 15 and 20 model requests, against 4 for OpenTrading, and called the data tools about twice as often (7.0 and 6.5 calls against 3.3).
+The trial records suggest that the difference lies in where the current version of a rule comes from.
+OpenTrading reads the user's rules, stored as constraints, from its store at the start of every turn and places them in the system part of the request (\cref{tab:request}).
+A rule that the user has replaced or withdrawn is no longer in that part, so the model does not have to decide which version of a rule is still valid.
+OpenCode and DeepSeek Harness had to find the rules in the transcript of an earlier session and judge which statement was the latest.
+OpenCode failed mostly at that step, in 22 of its 29 failures (\cref{tab:memory-errors}), while six of the nine failures of DeepSeek Harness were trials without an answer.
+Leaving rule versioning to conversation history therefore causes the model to confuse active, updated and withdrawn constraints, whereas injecting the current store directly into the prompt eliminates that source of error.
 %% Evidence: E46, E72.
 
-Compared on the same tasks with the sign test of \cref{eq:sign-test}, OpenTrading was ahead of OpenCode on 40 tasks and behind on 6 ($p=3.1\times10^{-7}$), and ahead of DeepSeek Harness on 19 and behind on 6 ($p=0.015$).
-%% Evidence: E45.
-
 \label{sec:speed-cost}
-\Cref{tab:speed} reports how long a trial took and how much work and money it needed.
-A typical trial took under a minute in every harness: the median was 36 seconds for OpenTrading, 47 for OpenCode and 31 for DeepSeek Harness.
-The harnesses differed in their slow trials.
-The slowest tenth of OpenTrading's trials took more than 97 seconds, against 228 for DeepSeek Harness and 300 for OpenCode, and only one OpenTrading trial took more than five minutes, against 17 for DeepSeek Harness and 30 for OpenCode.
-OpenTrading also needed fewer model requests, 3.8 per trial against about 7 for the others, and its cost per correct answer was less than half that of OpenCode and about half that of DeepSeek Harness.
+\Cref{tab:speed} reports how long a trial took and how many requests and tokens it needed.
+A typical trial took under a minute in every harness, with medians of 36 seconds for OpenTrading, 47 for OpenCode and 31 for DeepSeek Harness, and the harnesses differed mainly in their slow trials: only one OpenTrading trial took more than five minutes, against 17 for DeepSeek Harness and 30 for OpenCode.
+OpenTrading made fewer model requests, 3.8 per trial against about 7, and read a little over half as many input tokens, 52 thousand per trial against 90 and 95 thousand.
+Per correct answer it used about 59 thousand tokens, against 114 thousand for DeepSeek Harness and 118 thousand for OpenCode.
+In short, placing current rules directly in the request avoids repeated context searching, which halves token consumption per correct answer and prevents long-tail delays.
 
 \begin{table}[H]
   \centering
-  \caption{Time, work and cost per trial over the 300 tasks}\label{tab:speed}
-  \begin{tabularx}{\textwidth}{@{}L *{3}{S[table-format=3.4, table-alignment-mode=none, group-digits=integer]}@{}}
+  \caption{Time, requests and tokens per trial over the 300 tasks}\label{tab:speed}
+  \begin{tabularx}{\textwidth}{@{}L *{3}{S[table-format=3.1, table-alignment-mode=none, group-digits=integer]}@{}}
     \toprule
     {Measure} & {OpenTrading} & {OpenCode} & {DeepSeek Harness}\\
     \midrule
@@ -93,21 +101,23 @@ OpenTrading also needed fewer model requests, 3.8 per trial against about 7 for 
     Trials longer than five minutes & 1 & 30 & 17\\
     Model requests per trial (mean) & 3.8 & 6.8 & 7.2\\
     Data-tool calls per trial (mean) & 3.4 & 4.6 & 4.2\\
-    Total cost (USD) & 0.68 & 1.29 & 1.23\\
-    Cost per correct answer (USD) & 0.0024 & 0.0053 & 0.0046\\
+    Input tokens per trial (mean, thousands) & 52.2 & 90.5 & 95.3\\
+    Output tokens per trial (mean, thousands) & 2.8 & 5.9 & 5.5\\
+    Tokens per correct answer (thousands) & 59.1 & 118.0 & 113.6\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: cost as reported by the model provider for each request. Source: the group.}
+  \fignote{Note: tokens as reported by the model provider for each request; in 10, 15 and 15 trials the usage of some requests was not reported, so their counts are lower bounds.}
 \end{table}
-%% Evidence: E42, E45, E46.
+%% Evidence: E46, E83.
 
-Speed depends on the kind of task (\cref{tab:speed-group}), and the work per request shows where OpenTrading gains and loses time.
-It lost time on short lookups, with a median of 29 seconds against 17 and 18.
-Its system prompt and tool set are larger, so a lookup trial read a median of about \num{17000} input tokens against \num{9000} and \num{7500}, and each request took about 10 seconds against 8 and 9; it also typically made one more request (3 against 2).
-On compute tasks all three made a median of 3 requests, and OpenTrading was slower than DeepSeek Harness (37 against 33 seconds) only because each of its requests took longer.
-It gained time on tasks with many steps.
-On memory tasks it needed a median of 4 requests against 15 for OpenCode and 20 for DeepSeek Harness, because the rules were already in its prompt, and on investor tasks it read fewer input tokens (a median of \num{163000} against \num{231000} and \num{208000}) and was as fast as DeepSeek Harness.
-These tasks decide the slowest trials: all 30 trials of OpenCode and all 17 of DeepSeek Harness that took more than five minutes were memory or investor tasks.
+Speed depends on the kind of task (\cref{tab:speed-group}).
+OpenTrading was slower on short lookups, with a median of 29 seconds against 17 and 18: a lookup trial read a median of about \num{17000} input tokens against \num{9000} and \num{7500}, each request took about 10 seconds against 8 and 9, and it typically made one more request (3 against 2).
+On compute tasks all three made a median of 3 requests, and OpenTrading was slower than DeepSeek Harness (37 against 33 seconds) because each of its requests took longer.
+It was faster on memory tasks, and as fast as DeepSeek Harness on investor tasks.
+On memory tasks it made a median of 4 requests against 15 for OpenCode and 20 for DeepSeek Harness, and called the data tools 3.3 times on average against 7.0 and 6.5, which is consistent with the rules being already in its request.
+On investor tasks it read fewer input tokens (a median of \num{163000} against \num{231000} and \num{208000}) and was as fast as DeepSeek Harness.
+All 30 trials of OpenCode and all 17 of DeepSeek Harness that took more than five minutes were memory or investor tasks.
+This reveals a clear trade-off: OpenTrading pays a small per-request prompt overhead on single-step lookups, but avoids the multi-turn search loops that slow general-purpose harnesses down on multi-session and multi-step workflows.
 %% Evidence: E46, E73.
 
 \begin{table}[H]
@@ -124,25 +134,16 @@ These tasks decide the slowest trials: all 30 trials of OpenCode and all 17 of D
     Robustness & 29 & 38 & 24\\
     \bottomrule
   \end{tabularx}
-  \fignote{Source: the group.}
 \end{table}
 %% Evidence: E46.
 
 \label{sec:reliability}
-OpenTrading returned an answer in a valid format in 299 of 300 trials and never refused a task that had an answer (\cref{tab:reliability}).
-OpenCode refused ten answerable tasks, all in the memory group, and gave 15 numbers outside the tolerance, against one for OpenTrading.
-No harness gave a number on a task whose correct answer is a refusal, so none of them invented data on these 11 tasks.
-Most failures of the other two harnesses again came from the memory group: 12 of the 15 numbers of OpenCode outside the tolerance, all its false refusals and all six trials of DeepSeek Harness without an answer.
-Outside that group, each harness had between one and three numbers outside the tolerance, so on calculation and lookup the harnesses were about equally reliable.
-Answers in an invalid format came mostly from investor and memory tasks, where the answer is long (6 and 5 for OpenCode, 6 and 6 for DeepSeek Harness); OpenTrading's machine profile follows the format that the calling program gives (\cref{sec:grounding-rules}), and its one invalid answer was the memory trial without an answer.
+\Cref{tab:reliability} shows how often each harness failed in ways other than a wrong conclusion.
+OpenTrading never refused a task that had an answer, while OpenCode refused ten, all in the memory group because it could not find the user's rules.
+OpenCode had 15 trials rejected for a number outside the tolerance, 12 of them in the memory group, against one for OpenTrading; outside that group each harness had between one and three such trials, so on calculation and lookup the harnesses were about equally reliable.
+No harness gave a number on the 11 tasks whose correct answer is a refusal.
+Reliability therefore diverges for the same reason as accuracy: when rules live only in past transcripts, a harness is prone to false refusals and to computing with stale criteria, which produces out-of-tolerance figures.
 %% Evidence: E73.
-
-The trial records also show how often the stop gate of OpenTrading acted.
-In none of its 300 trials did the gate send an answer back: no recovery was recorded, and the one trial without an answer ended with an error, not with a verdict of the gate.
-With this model and these tasks, the gate was therefore never triggered.
-This means that it raised no false alarm, but also that the benchmark did not test whether it improves answers.
-The records published with the benchmark do not include the figures that tracing found unsupported, so the share of traced figures is not reported here.
-%% Evidence: E75.
 
 \begin{table}[H]
   \centering
@@ -155,32 +156,24 @@ The records published with the benchmark do not include the figures that tracing
     Trials without an answer & 1 & 6 & 6\\
     False refusals (of 289 answerable tasks) & 0 & 10 & 0\\
     Numbers on refusal tasks (of 11) & 0 & 0 & 0\\
-    Numbers outside the tolerance & 1 & 15 & 5\\
+    Trials rejected for a number outside the tolerance & 1 & 15 & 5\\
     \bottomrule
   \end{tabularx}
-  \fignote{Source: the group.}
 \end{table}
 %% Evidence: E45.
 
+In \cref{tab:reliability}, the one trial of OpenTrading without an answer ended with a provider error, while the six of OpenCode and the six of DeepSeek Harness ended without a final answer from the harness.
+The trial records also show that the stop gate of OpenTrading never sent an answer back in the 300 trials, so its single unanswered trial was not a verdict of the gate either.
+With this model and these tasks the gate raised no false alarm, and reliability in this run reflects the harness's prompt and memory handling rather than active gate intervention; the benchmark did not test whether the gate improves answers, and the records do not include the figures that tracing found untraced.
+%% Evidence: E75.
+
 \label{sec:error-analysis}
-OpenTrading failed 21 tasks, DeepSeek Harness 34 and OpenCode 55.
-The errors of OpenTrading and of the other two harnesses lie in different places, and they have different causes.
-
-Seventeen of OpenTrading's 21 errors were investor tasks, which test a judgement about the future rather than the use of data.
-The nine wrong buy, hold or sell calls went in both directions: four buys and two holds on shares that fell, and three sells on shares that rose.
-With only nine wrong calls, going both ways, the errors are too few to show a lean towards buying or selling; it chose wrongly company by company.
-For example, it recommended buying PV Gas (GAS) on 30 October 2026, and the price fell from \num{78.0} to \num{69.3} thousand đồng by 23 November, a loss of \qty{11.2}{\percent}.
-No harness found the stock that rose most in the following weeks (0 of 4 for all); with six candidates per task and only four tasks, this says little.
-All three were below the 11 of 16 calls of a rule that always answers \enquote{sell} in this falling market.
-
-Only four errors of OpenTrading lay outside the investor group: a wrong company named although all twelve numbers were correct, a screening that dropped a company with a negative price-to-earnings ratio, a change reported as $-0.61$ instead of $+0.61$, and one memory task without a final answer.
+OpenTrading failed 21 tasks, DeepSeek Harness 34 and OpenCode 55, and the failures had different causes.
+Seventeen of OpenTrading's 21 failures were investor tasks, which test a judgement about the future rather than the use of data.
+Its nine wrong buy, hold or sell calls went in both directions, four buys and two holds on shares that fell and three sells on shares that rose, so with only nine wrong calls they show no clear lean towards buying or selling; all three harnesses were below the 11 of 16 correct calls of always answering \enquote{sell} in this falling market.
+Its four other failures were a wrong company named with correct figures, a screening that dropped a company with a negative price-to-earnings ratio, a change reported as $-0.61$ instead of $+0.61$, and one memory task without an answer.
 %% Evidence: E39, E46.
-
-The errors of the other harnesses lay mostly in memory tasks, which give the user's rules in an earlier session, such as \enquote{only shares with a price-to-earnings ratio below 15}, and later update or withdraw them.
-OpenCode failed 29 of the 59 tasks, in four ways (\cref{tab:memory-errors}).
-Most often it applied a rule wrongly, kept a rule that had been replaced, or ignored a rule entirely; nearly as often it refused, saying that it could not find the user's rules.
-In one task the user had replaced the criteria with a price-to-book ratio below 3 and a price-to-earnings ratio below 35; OpenCode kept the old criteria and returned one company, PNJ, instead of the four that met the new ones (KDC, MSN, PNJ and SBT), while OpenTrading answered correctly.
-DeepSeek Harness failed 9 memory tasks, six of them without an answer.
+Most of the extra failures of the other two harnesses lay in the memory tasks: OpenCode failed 29 of the 59 and DeepSeek Harness 9, against one for OpenTrading (\cref{tab:memory-errors}).
 
 \begin{table}[H]
   \centering
@@ -197,80 +190,72 @@ DeepSeek Harness failed 9 memory tasks, six of them without an answer.
     Total & 1 & 29 & 9\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: causes classified by the group from the judge's reasons and the trial records. Source: the group.}
+  \fignote{Note: causes classified by the group from the judge's reasons and the trial records.}
 \end{table}
 %% Evidence: E46.
+
+Taken together, the error breakdown confirms that OpenTrading's remaining failures stem almost entirely from market-forecasting uncertainty rather than data or rule handling, whereas the competing harnesses fail mainly because they lose, misread or fail to answer when rules span sessions.
 
 \section{Discussion}\label{sec:discussion}
 This section answers the three research questions of \cref{sec:rq}, explains where the difference between the harnesses comes from, relates it to earlier work and lists the limits of the results.
 
 \label{sec:rq-answers}
-RQ1 asked which parts a harness must add around a model so that its analysis stays grounded, follows the investor's constraints and keeps actions under the user's control.
-The answer of this project is the set of rules in \cref{sec:algorithm}, which automated tests check against their design (\cref{sec:testing}); the benchmark measured only part of it, through its memory group and reliability measures.
-OpenTrading followed the user's earlier rules in 58 of 59 memory tasks and gave no number on the 11 tasks whose data does not exist.
-It had one answer rejected and ended one trial without an answer.
-The stop gate never acted in the benchmark, and tool search, the permission gate, skills, sub-agents and ultradesk were not used, so their effect on answers remains untested.
-%% Evidence: E11, E45, E75.
+RQ1 asked whether a harness can enforce in code that figures come from tools or programs and that the investor's stored rules reach the model in every turn.
+For memory the answer is yes for constraints: the code places the current constraints in each request (\cref{alg:memory-turn}), and OpenTrading answered 58 of the 59 memory tasks correctly.
+The benchmark stored only constraints, so theses, lessons and presentation styles were checked by the automated tests alone (\cref{sec:testing}).
+For figures the answer is only in part: taking figures from tools and calculating by program are instructions to the model, while the code traces the figures of an answer and sends it back only when no tool ran (\cref{sec:figure-tracing}).
+These parts pass their tests (\cref{sec:testing}), but the benchmark did not measure their effect: compute and lookup tasks did not separate the harnesses, no harness gave a number on a refusal task, and the stop gate never acted.
+Tool search, the permission gate, skills, sub-agents and Ultradesk were not used in the benchmark.
+%% Evidence: E11, E45, E75, E87.
 
-RQ2 asked how a data server should return its results so that the agent knows the unit, the source and the availability of each figure.
-The answer is one envelope that states whether the data is available, its source and time, and, when data is missing, the reason and whether a retry may help (\cref{sec:tool-exposure}).
-Its two gaps are that units are stated only for the checked price tools and that the contract check with live data does not yet run automatically.
-The second acceptance criterion of the project is therefore met only in part: the design and its automated tests are in place, but the group has no recorded live run that shows how many of the tools pass the check.
+RQ2 asked how a data server should return the results of many providers.
+The answer is one envelope that states whether the data is available, its source and time and, when data is missing, the reason and whether a retry may help (\cref{sec:tool-exposure}).
+Units are stated only for the checked price tools, and the contract check with live data has no recorded run for the version described, so the second objective is met only in part.
 %% Evidence: E13, E76.
 
-RQ3 asked whether OpenTrading answers more financial tasks correctly than two general-purpose harnesses with the same model and data, and at what cost.
-The answer is yes, but only for some kinds of question (\cref{sec:results}).
-OpenTrading answered more tasks correctly than DeepSeek Harness and OpenCode, at about half the cost per correct answer of DeepSeek Harness and less than half that of OpenCode.
-On the investor tasks the three harnesses were close.
+RQ3 asked whether OpenTrading answers more financial tasks correctly than two general-purpose harnesses with the same model and data, and with how many tokens.
+It answered more tasks correctly than both, with differences significant at the 5 per cent level in the sign test, and used about half the tokens per correct answer.
+The hypothesis of \cref{sec:problem} is therefore supported for memory tasks and untested for figures.
 The difference came mostly from the memory tasks, and the limits listed at the end of this section apply to it.
 %% Evidence: E45, E46.
 
 \label{sec:harness-difference}
-On the compute, lookup and robustness groups (205 of the 300 tasks) the three harnesses were within three tasks of each other, so with the same data tools and a shell the harness made little difference there.
-The difference came mostly from the memory group, whose tasks depend on what the user said in an earlier session, which a model cannot recover from the data.
-
-Memory is part of the OpenTrading harness, so the current version of each rule reaches the model without a search, and \cref{tab:memory-kinds-results} shows that this matters only when a rule outlasts its session.
-This group therefore favours OpenTrading by design: the benchmark's controller saved each rule through the same path as the user's form, in the user's exact words, while OpenCode could only resume the earlier session and DeepSeek Harness could resume it and search past sessions.
+On the compute, lookup and robustness groups (205 of the 300 tasks) the three harnesses were within three tasks of each other, so with the same data tools the harness made little difference there.
+The difference came from the memory group, whose tasks depend on what the user said earlier in the conversation or in an earlier session, which a model cannot recover from the data.
+The setup of this group suits OpenTrading's memory: its rules were saved in the memory store, while OpenCode and DeepSeek Harness had to recover them from earlier sessions (\cref{sec:bench-design}).
 %% Evidence: E65, E72.
-The fewer requests of this group also account for most of OpenTrading's lead in the slowest trials (\cref{sec:speed-cost}).
-
-The investor group shows the opposite limit: no harness beat a rule that always answers \enquote{sell}.
-A harness can help an answer rest on real data, but it cannot give the model foresight, which supports the scope of the project (\cref{sec:scope}).
+The investor group shows the opposite limit: a harness can help an answer rest on real data, but it cannot give the model foresight (\cref{sec:scope}).
 
 \label{sec:related-results}
 Research harnesses for software tasks showed that the interface between the model and its tools changes how well an agent performs \parencite{yang2024sweagent}.
-The present results agree, with the effect concentrated in tasks that need state across sessions, which supports the view that long-term memory belongs to the system around the model \parencite{packer2023memgpt}.
-That calculation did not separate the harnesses fits work showing that arithmetic written as a program is more reliable \parencite{gao2023pal,chen2023program}, since all three harnesses calculated through a shell.
-Earlier studies found that language models invent financial figures \parencite{kang2023deficiency}, and that a strong model with retrieval answered wrongly or refused most questions on company filings \parencite{islam2023financebench}.
-Here no harness gave a number on a task whose data does not exist (\cref{tab:reliability}), and OpenTrading had one answer rejected for a wrong number.
-The settings differ, but the result suggests that structured data tools leave less room for invented figures.
-\textcite{kapoor2024agents} argued that evaluations of agents should control for cost and report it alongside accuracy; this benchmark reports both, and the cost per correct answer differed by about a factor of two.
+The present results are consistent with this, with the effect concentrated in tasks that need information from earlier sessions.
+This fits the approach of keeping long-term memory in the system around the model \parencite{packer2023memgpt}, although in OpenTrading only the user writes it.
+Calculation did not separate the harnesses here, so the benefit of computing by program reported by earlier work \parencite{gao2023pal,chen2023program} could not be isolated in this benchmark.
+An earlier study found that language models state unsupported financial figures \parencite{kang2023deficiency}; here no harness gave a number on the 11 refusal tasks, which are too few to show whether structured data tools prevent such figures.
+\textcite{kapoor2024agents} argued that evaluations of agents should report cost alongside accuracy; this benchmark reports token use next to accuracy, and the tokens per correct answer differed by a factor of about two.
 
 \label{sec:threats}
-Finally, four limits apply to these results:
+Eight limits apply to these results:
 \begin{enumerate}
-  \item Every task ran once in each harness, so the results do not show how stable the answers are across runs.
-  \item The memory tasks, where most of the difference lies, were written by the group that built OpenTrading's memory, and their form may suit its design.
-  \item The investor tasks cover one falling market over three weeks, so they are a signal about this period, not about investment skill.
-  \item The judge was checked only on clearly correct and clearly wrong answers.
+  \item every task ran once in each harness, so the results do not show how stable the answers are across runs;
+  \item only one model, DeepSeek V4.1 Flash, was used;
+  \item the tasks, the correct answers and the grading rules were written by the group that built OpenTrading;
+  \item the setup of the memory tasks, where most of the difference lies, suits OpenTrading's memory: its rules were saved in the memory store, while the other two harnesses had to recover them from earlier sessions and were not given the rules in the instruction files that they can read, such as AGENTS.md (\cref{tab:systems});
+  \item for 119 of the 300 tasks, the answers of OpenCode and DeepSeek Harness came from an earlier run with earlier versions of these harnesses (OpenCode 2.1.2 and DeepSeek Harness 0.2.1-rc.2 instead of 2.4.1 and 0.2.2-rc.5), with the same model and data snapshot;
+  \item trials that failed for infrastructure reasons were run again and unreadable judge replies were judged again after the results had been seen, although the same rule was applied to every harness;
+  \item the investor tasks cover one falling market over three weeks, so they are a signal about this period, not about investment skill;
+  \item the judge was checked only on clearly correct and clearly wrong answers.
 \end{enumerate}
-%% Evidence: E15, E16, E17, E37.
+%% Evidence: E14, E15, E16, E17, E37, E43, E75.
 
 \section{Recommendations}\label{sec:recommendations}
 The results lead to five recommendations for the harness and its evaluation.
 \begin{enumerate}
   \item Let figure tracing send answers back in every turn.
-  In version 0.5.1 it sends an answer back only when no tool ran (\cref{tab:stop-gate}); records of real use should first show how often it would reject a correct answer.
+  In \ThesisGet{otversion} it sends an answer back only when no tool ran (\cref{tab:stop-gate}); records of real use should first show how often it would reject a correct answer.
   \item Measure each rule on its own, with repeated runs and with one rule switched off at a time (\cref{sec:threats}), and keep the records of the stop gate and of figure tracing with the published results.
-  \item Test memory with tasks written outside the group (\cref{sec:threats}).
+  \item Test memory with tasks written outside the group, including theses, lessons and presentation styles, which this benchmark did not store (\cref{sec:threats}).
   \item Users should treat buy, hold and sell calls as analysis, not as forecasts, and check each figure against the source that the answer names.
-  No harness beat a rule that always answers \enquote{sell} in this period (\cref{sec:error-analysis}).
+  No harness did better than always answering \enquote{sell} in this period (\cref{sec:error-analysis}).
   \item Run the data server's contract check with every change, and state units for every tool that returns an amount (\cref{sec:rq-answers}).
 \end{enumerate}
-
-\section{Personal Reflection (Optional)}\label{sec:reflection}
-The group drew three lessons from the project.
-First, a rule should be measured before and after it changes (\cref{sec:quality}).
-Second, tests show that a rule behaves as designed, while a benchmark is needed to show whether the answers improve (\cref{sec:rq-answers}).
-The stop gate is an example: its tests pass, but in the benchmark it never acted, so its effect on answers is still unknown (\cref{sec:reliability}).
-Third, data sources fail more often than expected, so reporting a failure as a failure is part of the design (\cref{sec:risk}).

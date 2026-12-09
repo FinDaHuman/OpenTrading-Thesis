@@ -16,7 +16,7 @@ The team has four members and one supervisor; each member works on the areas lis
     Đoàn Duy Long & Team leader & Market-data server (opentrading-mcp), benchmark (opentrading-benchmark), analysis skills\\
     Trần Huy Tuấn & Member & Harness core (agent loop, tools, permissions, sub-agents), terminal interface, releases\\
     Đoàn Minh Hiếu & Member & Memory of the harness; later, contributions to tools, permissions and the agent loop\\
-    Hoàng Hiếu Trung & Member & Quality assurance, continuous integration and system prompts: the test suite, the automated checks and the system prompts of the harness; manual and offline test cases and their reports\\
+    Hoàng Hiếu Trung & Member & Quality assurance, continuous integration and system prompts: the test suite, the automated checks and the system prompts of the harness\\
     \bottomrule
   \end{tabularx}
   \fignote{Source: the split of work agreed by the members; merged pull requests and test reports on issues in the group's repositories.}
@@ -42,9 +42,9 @@ The harness depends on the data server only through the Model Context Protocol, 
     \toprule
     {Package} & {Main tasks} & {Output} & {Lead}\\
     \midrule
-    Agent harness & Agent loop, tools, permissions, sub-agents, ultradesk, terminal interface & OpenTrading version 0.5.1 & Tuấn\\
+    Agent harness & Agent loop, tools, permissions, sub-agents, ultradesk, terminal interface & OpenTrading \ThesisGet{otversion} & Tuấn\\
     Memory & Memory store, investor constraints, recall & Memory of OpenTrading & Hiếu\\
-    Market-data server & Market-data tools, shared answer contract, cloud deployment & opentrading-mcp & Long\\
+    Market-data server & Market-data tools, one envelope for every result, cloud deployment & opentrading-mcp & Long\\
     Evaluation & Task set, frozen data snapshot, comparison of three harnesses & opentrading-benchmark & Long\\
     Quality assurance & Test suite, automated checks on each pull request, system prompts, manual and offline test cases & Tests, checks and system prompts of OpenTrading; test reports & Trung\\
     Report & Parts I to IX, figures, references & This report & All members\\
@@ -65,8 +65,10 @@ The harness depends on the data server only through the Model Context Protocol, 
     0 & 31 Aug -- 6 Sep & Topic chosen: multi-agent systems for financial analysis\\
     4 & 28 Sep -- 4 Oct & Demo I: first data server, first skills, basic memory\\
     7 & 19 Oct -- 25 Oct & Demo II; version 0.2.1, the first public release, on 23 October\\
-    12 & 23 Nov -- 29 Nov & Versions 0.5.0 and 0.5.1; benchmark v4.7 completed (300 tasks); Review 1.1 documents submitted\\
-    13 & 30 Nov -- 6 Dec & Review 1.1, held online from 30 November to 3 December; the group presents on 2 December\\
+    12 & 23 Nov -- 29 Nov & OpenTrading \ThesisGet{otversion}; benchmark v4.7 completed (300 tasks); Review 1.1 documents submitted\\
+    13 & 30 Nov -- 6 Dec & Review 1.1 with the faculty board on 2 December; the project was allowed to proceed to the first defence\\
+    15 & 14 Dec -- 20 Dec & Final report submitted, one week before the defence (planned)\\
+    16 & 21 Dec -- 27 Dec & First defence before the university committee, expected on 22 December (planned)\\
     \bottomrule
   \end{tabularx}
   \fignote{Note: the weekly plan is given in the separate time plan. Source: the group's time plan and minutes; review schedule of the university; release page of OpenTrading.}
@@ -85,7 +87,7 @@ For risk management, the group tracked risks from week 10 as GitHub issues with 
     \toprule
     {Risk} & {What happened} & {Response}\\
     \midrule
-    Release failure & Version 0.2.0 was never published: the package registry refused its name & Republished as version 0.2.1 under a scoped package name\\
+    Release failure & Version 0.2.0 was never published: the package registry refused its name & Published as version 0.2.1 under a scoped package name\\
     Data library expiry & A release candidate of the vnstock data library was switched off on 11 November 2026 & Moved to version 6.0.0, valid until 10 November 2027\\
     Provider quota & Free model tiers allow as few as 20 requests per day & Limits documented for users; a paid key planned as fallback\\
     Credential expiry & The publishing token expires by 21 January 2027 & Move to trusted publishing before then\\
@@ -95,7 +97,8 @@ For risk management, the group tracked risks from week 10 as GitHub issues with 
 \end{table}
 
 \label{sec:quality}
-For quality management, almost every change to the product goes through a PR.
+For quality management, every change to the harness goes through a PR; only four early commits of the first scaffold were pushed directly.
+%% Evidence: E81.
 Each PR runs a type check and tests on Ubuntu and Windows, shell tests on macOS and Linux, a build check and a secret scan for known key patterns.
 Releases also run installer checks on three operating systems.
 The test counts are in \cref{sec:testing}, and the benchmark repository has \num{1199} passing tests of the current study.
@@ -110,12 +113,12 @@ From week 11, a change to a prompt or a tool also needs a small paired measureme
 The project had no external funding.
 %% Evidence: E60, E66.
 The group kept costs low with free model tiers and a free hosting plan for the data server.
-Two items were paid: the data server reads financial statements through a paid API key (\cref{sec:data}), and the model calls of the benchmark were paid.
-The 900 trials of the benchmark used about 75.6 million tokens; the cost of each harness is in \cref{sec:speed-cost}.
+Two items were paid for: the application programming interface (API) key with which the data server reads financial statements (\cref{sec:data}), and the model calls of the benchmark.
+The 900 trials of the benchmark used about 75.6 million tokens; the tokens of each harness are in \cref{sec:speed-cost}.
 
 \label{sec:change}
 For change management, larger decisions are written down as short decision records with their reason.
 Changes to the benchmark plan after it was fixed are recorded as amendments, apart from the grading corrections of \cref{sec:bench-scoring}, so that planned and later analyses stay apart.
 \label{sec:closure}
 At closure, each version of the product ends with a tagged release and its release notes (\cref{sec:release}).
-The project closes after Review 1.1, when the group will apply the board's feedback and submit the final report; lessons learned are in \cref{sec:reflection}.
+After Review 1.1 the group revised this report following the board's feedback, and the project closes with the first defence; lessons learned are in \cref{sec:reflection}.

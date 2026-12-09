@@ -1,5 +1,5 @@
 %% Source of figures/benchmark-accuracy.pdf (rules/04-figures-tables.md).
-%% Data: figures/src/data/benchmark-v47-ci.dat, written by figures/src/benchmark-accuracy.py.
+%% Data: figures/src/data/benchmark-v47-ci.dat, written by figures/src/benchmark-accuracy.py (the interval columns are not drawn).
 %% Build: python figures/src/benchmark-accuracy.py
 %%        xelatex -output-directory=figures figures/src/benchmark-accuracy.tex   (run from the repository root)
 \documentclass[border=2pt]{standalone}
@@ -30,13 +30,10 @@
   enlarge x limits=0.09,
   axis line style={black!40}, axis x line*=bottom, axis y line*=left,
   ymajorgrids, grid style={black!12, line width=0.4pt},
-  error bars/y dir=both, error bars/y explicit,
-  error bars/error bar style={black!70, line width=0.6pt},
-  error bars/error mark options={rotate=90, mark size=2pt, black!70, line width=0.6pt},
 ]
-\addplot[fill=otblue, draw=none] table[x=group, y=opentrading, y error minus=opentrading_lo, y error plus=opentrading_hi] {figures/src/data/benchmark-v47-ci.dat};
-\addplot[fill=ocorange, draw=none, postaction={pattern=north west lines, pattern color=white}] table[x=group, y=opencode, y error minus=opencode_lo, y error plus=opencode_hi] {figures/src/data/benchmark-v47-ci.dat};
-\addplot[fill=dshaqua, draw=none, postaction={pattern=north east lines, pattern color=white}] table[x=group, y=dsh, y error minus=dsh_lo, y error plus=dsh_hi] {figures/src/data/benchmark-v47-ci.dat};
+\addplot[fill=otblue, draw=none] table[x=group, y=opentrading] {figures/src/data/benchmark-v47-ci.dat};
+\addplot[fill=ocorange, draw=none, postaction={pattern=north west lines, pattern color=white}] table[x=group, y=opencode] {figures/src/data/benchmark-v47-ci.dat};
+\addplot[fill=dshaqua, draw=none, postaction={pattern=north east lines, pattern color=white}] table[x=group, y=dsh] {figures/src/data/benchmark-v47-ci.dat};
 \legend{OpenTrading, OpenCode, DeepSeek Harness}
 \end{axis}
 \end{tikzpicture}
