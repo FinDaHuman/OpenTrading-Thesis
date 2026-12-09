@@ -66,25 +66,25 @@ MCP defines how a program offers tools and data to a model through any harness t
 \Cref{tab:systems} compares existing systems on the three problems; each of its last three columns corresponds to one problem of \cref{sec:problem}.
 
 %% Evidence: E67.
-\begin{table}[H]
+\begin{table}[htb]
   \centering
   \caption{Existing systems compared on the three problems}\label{tab:systems}
   \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} L L L@{}}
     \toprule
     {System} & {Type} & {Figures (Problem 1)} & {Memory (Problem 2)} & {Vietnamese data (Problem 3)}\\
     \midrule
-    Claude Code, USA \parencite{anthropic2025claudecode}; Codex CLI, USA \parencite{openai2025codexcli}; Cursor, USA \parencite{anysphere2026cursor} & Commercial coding harnesses & No documented check of figures against tool results & Instruction files that the user writes for code, such as CLAUDE.md, AGENTS.md and Cursor rules \parencite{anthropicndmemory,anyspherendrules}; notes that Claude Code and Codex write themselves \parencite{anthropicndmemory,openaindmemories} & None built in\\
-    OpenCode \parencite{anomaly2025opencode} & Open-source general-purpose harness, built for coding & No documented check & Project instruction files, AGENTS.md or else CLAUDE.md \parencite{anomalyndrules} & None built in; connects to MCP servers\\
-    DeepSeek Harness \parencite{deepseekai2026harness} & Open-source general-purpose harness & No documented check & Global and project instruction files, AGENTS.md and CLAUDE.md \parencite{deepseekai2026instructions}; earlier rules found by searching past sessions & None built in\\
+    Claude Code \parencite{anthropic2025claudecode}, Codex CLI \parencite{openai2025codexcli}, Cursor \parencite{anysphere2026cursor}; all USA & Commercial coding harnesses & No documented check of figures against tool results & User-written instruction files for code (CLAUDE.md, AGENTS.md, Cursor rules) \parencite{anthropicndmemory,anyspherendrules}; notes written by the agent \parencite{openaindmemories} & None built in\\
+    OpenCode \parencite{anomaly2025opencode} & Open-source general-purpose harness, built for coding & No documented check & Project instruction files (AGENTS.md or CLAUDE.md) \parencite{anomalyndrules} & None built in; connects to MCP servers\\
+    DeepSeek Harness \parencite{deepseekai2026harness} & Open-source general-purpose harness & No documented check & Instruction files (AGENTS.md, CLAUDE.md) \parencite{deepseekai2026instructions}; earlier rules found by searching past sessions & None built in\\
     \textcite{yang2024sweagent}; \textcite{wang2025openhands} & Research harnesses & \multicolumn{3}{l}{Built for software development}\\
     \textcite{wu2023bloomberggpt}; \textcite{yang2023fingpt} & Language models for finance & A model, not a harness: no data tools or checks when it answers & None & None\\
     \textcite{yang2024finrobot} & Open-source financial agent platform & No documented check & Not documented & No Vietnamese market data\\
     \textcite{yu2023finmem}; \textcite{zhang2024finagent}; \textcite{yu2024fincon} & Research trading agents & Aim at returns in back-tests, not at traced answers & Written by the agents to improve trading & None\\
     vnstock \parencite{vnstockndarchitecture}; SSI FastConnect \parencite{ssindfastconnect}; DNSE OpenAPI \parencite{dnsendopenapi} & Vietnamese market-data libraries and interfaces & \multicolumn{2}{l}{Not agents} & Each covers part of the data, with its own access rules and units\\
-    OpenTrading (this project) & Harness for financial research & Figures checked against tool results; not measured by the benchmark (\cref{sec:reliability}) & Entries written only by the user & One data server with stated availability and provenance\\
+    OpenTrading (this project) & Harness for financial research & Figures traced to tool results; not measured by the benchmark (\cref{sec:reliability}) & Entries written only by the user & One data server with stated availability and provenance\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: the company of each commercial product is given by its citation, and the country is that of the company. Source: the cited works and official pages; the group for OpenTrading.}
+  \fignote{Note: each commercial product is cited by its company. Source: the cited works and official pages; the group for OpenTrading.}
 \end{table}
 
 \section{Gaps in the Literature/Technology}\label{sec:gaps}
