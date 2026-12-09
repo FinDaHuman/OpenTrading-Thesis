@@ -390,7 +390,7 @@
   \vfill
   {\fpt@cal{12}{\fpt@get{degree}}\par}\vspace{4bp}%
   {\fpt@cal{12}{\fpt@get{campus}}\par}\vspace{4bp}%
-  {\fpt@cal{12}{Hanoi, \fpt@get{coverdate}}\par}%
+  {\fpt@cal{12}{Hanoi, \fpt@get{date}}\par}%
   \endgroup\clearpage}
 
 %% ---- Cover page 2: supervisor's title page --------------------------------

@@ -16,7 +16,7 @@
 | H2 (mục) | Arial đậm 13 | GV |
 | H3 (tiểu mục) | Không dùng: chỉ hai cấp tiêu đề (GVHD, 26/11/2026) | GVHD |
 | Header | Times New Roman 9; tên đề tài bên trái, nhóm bên phải; không kẻ | GV |
-| Footer | Times New Roman 9; "N of M" bên trái, ngày bên phải; chỉ từ phần I | GV |
+| Footer | Times New Roman 9; "N of M" bên trái, tháng năm bên phải (không ghi ngày, góp ý 09/12/2026); chỉ từ phần I | GV |
 | Số trang | Ả Rập, đếm từ bìa; bìa và phần đầu không in số | GV |
 | Mục lục | Arial 11 (phần), Arial 10 (mục), chấm dẫn; hai cấp | GV, trường (độ sâu) |
 | Danh sách | Dấu chấm ở 18 pt, chữ ở 36 pt; "1." cho danh sách số | GV |
