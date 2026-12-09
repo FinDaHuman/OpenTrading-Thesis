@@ -172,7 +172,8 @@
 
 %% ---- Lists (bullet at 18 pt, text at 36 pt) -------------------------------
 \RequirePackage{enumitem}
-\setlist{parsep=0pt,topsep=0.6bp,partopsep=0pt,itemsep=12.8bp,leftmargin=36bp,labelwidth=18bp,labelsep=0pt,align=left,
+% beginpenalty: a sentence that introduces a list is never left alone at the foot of a page
+\setlist{beginpenalty=10000,parsep=0pt,topsep=0.6bp,partopsep=0pt,itemsep=12.8bp,leftmargin=36bp,labelwidth=18bp,labelsep=0pt,align=left,
   before=\setlength\parskip{12.05bp},listparindent=0pt}
 \setlist[itemize,1]{label={\fpt@size{13.5}{12.65}\textbullet}}
 \setlist[itemize,2]{label=\textopenbullet}
@@ -212,7 +213,9 @@
 \RequirePackage{siunitx}
 \sisetup{group-separator={,},group-minimum-digits=4,detect-all,table-number-alignment=center}
 % rows a little apart so that long cells stay readable (review of 07/12/2026, issue #69)
-\AtBeginEnvironment{tabular}{\small\renewcommand\arraystretch{1.25}}
+% data tables are set small; the cover and the acronym tables keep their own size (\fpt@plaintabtrue)
+\newif\iffpt@plaintab
+\AtBeginEnvironment{tabular}{\iffpt@plaintab\else\small\renewcommand\arraystretch{1.25}\fi}
 \AtBeginEnvironment{tabularx}{\small\renewcommand\arraystretch{1.25}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
@@ -353,6 +356,43 @@
 \newcommand\fpt@logoschool{logos/fpt-education.png}
 \newcommand\fpt@logoteacher{logos/fpt-university.png}
 
+%% ---- Thesis cover: one page (group decision 09/12/2026) ----------------------
+% The school's cover without its unused fields (ministry line, "Capstone Project Document",
+% external supervisor), plus what the supervisor's title page added: report type,
+% submission statement, degree, campus and date. \SchoolCover stays for the replica test.
+\newcommand\ThesisCover{%
+  \clearpage\thispagestyle{empty}%
+  % double frame around the page: thick outer line, thin inner line
+  \AddToShipoutPictureBG*{\AtPageLowerLeft{\setlength\unitlength{1bp}%
+    \linethickness{2bp}\put(36,36){\framebox(523.28,769.89){}}%
+    \linethickness{0.6bp}\put(41,41){\framebox(513.28,759.89){}}}}%
+  \begingroup\fpt@cal{11}{\fpt@measuremembers}\endgroup
+  \begingroup\centering\parskip0pt
+  \vspace*{-6bp}%
+  {\includegraphics[width=110.75bp,height=43.19bp]{\fpt@logoschool}\par}%
+  \vspace{76bp}%
+  {\color{fptrule}\rule{120bp}{0.8bp}\par}%
+  \vspace{18bp}%
+  {\fpt@cambria\fontsize{24bp}{30bp}\selectfont\fpt@get{title}\par}%
+  \vspace{18bp}%
+  {\color{fptrule}\rule{120bp}{0.8bp}\par}%
+  \vspace{64bp}%
+  {\fpt@cal{14}{\bfseries\fpt@get{group}}\par}%
+  \vspace{10bp}%
+  {\fpt@calibri\fontsize{11bp}{16bp}\selectfont\fpt@plaintabtrue\renewcommand\arraystretch{1}%
+   \begin{tabular}{@{}l@{}}\fpt@memberline{1}\\\fpt@memberline{2}\\\fpt@memberline{3}\\\fpt@memberline{4}\end{tabular}\par}%
+  \vspace{22bp}%
+  {\fpt@calibri\fontsize{12bp}{17bp}\selectfont
+   \textbf{Supervisor:} \fpt@get{supervisor}\par
+   \textbf{Capstone Project code:} \fpt@get{projectcode}\par}%
+  \vspace{26bp}%
+  {\leftskip48bp plus 1fil\rightskip48bp plus 1fil\itshape\fpt@get{submission}\par}%
+  \vfill
+  {\fpt@cal{12}{\fpt@get{degree}}\par}\vspace{4bp}%
+  {\fpt@cal{12}{\fpt@get{campus}}\par}\vspace{4bp}%
+  {\fpt@cal{12}{Hanoi, \fpt@get{date}}\par}%
+  \endgroup\clearpage}
+
 %% ---- Cover page 2: supervisor's title page --------------------------------
 \newcommand\fpt@memberlist{\ifcsdef{fpt@membername@1}{\csuse{fpt@membername@1}}{}%
   \ifcsdef{fpt@membername@2}{, \csuse{fpt@membername@2}}{}%
@@ -386,19 +426,20 @@
   \IfBooleanTF{#1}{\fpt@front@title{#3}}{\fpt@front@title[33.02bp]{#3}}}
 \NewDocumentCommand\FrontTop{m}{\clearpage\phantomsection\pdfbookmark[0]{#1}{front.#1}\fpt@front@title[15.02bp]{#1}}
 \newcommand\TableOfContents{\FrontSection[notoc]{Table of Contents}\fpt@starttoc{toc}}
-\newcommand\ListOfTables{\FrontSection*{List of tables}\fpt@starttoc{lot}}
+% the lists of tables and figures start on their own page, after the acronym tables
+\newcommand\ListOfTables{\FrontSection{List of tables}\fpt@starttoc{lot}}
 \newcommand\ListOfFigures{\FrontSection*{List of figures}\fpt@starttoc{lof}}
 \newcommand\fpt@starttoc[1]{\begingroup\parskip0pt\@starttoc{#1}\endgroup}
 \newcommand\References{\chapter{References}\label{ch:references}\printbibliography[heading=none]}
 
-% Acronym table (school: grid, shaded heading)
+% Acronym table (school: grid, shaded heading). A tabular, not a longtable: each table stays
+% on one page and moves whole to the next page when it does not fit (review 09/12/2026).
 \newenvironment{acronymtable}[1][Acronym]{%
-  \addtocounter{table}{-1}% longtable steps the table counter; the acronym table has no number
-  \setlength\LTleft{0pt}\setlength\LTright{0pt}\setlength\LTpre{6bp}\setlength\LTpost{6bp}%
-  \renewcommand\arraystretch{1.45}\parskip0pt
-  \begin{longtable}{|>{\centering\arraybackslash}m{70.7bp-2\tabcolsep}|m{\dimexpr\textwidth-70.7bp-2\tabcolsep-3\arrayrulewidth}|}
-  \hline\rowcolor{fpthead}\textbf{#1}&\multicolumn{1}{c|}{\cellcolor{fpthead}\textbf{Definition}}\\\hline\endhead
-}{\end{longtable}}
+  \par\addvspace{6bp}\noindent
+  \begingroup\fpt@plaintabtrue\renewcommand\arraystretch{1.45}\parskip0pt
+  \begin{tabular}{@{}|>{\centering\arraybackslash}m{70.7bp-2\tabcolsep}|m{\dimexpr\textwidth-70.7bp-2\tabcolsep-3\arrayrulewidth}|@{}}
+  \hline\rowcolor{fpthead}\textbf{#1}&\multicolumn{1}{c|}{\cellcolor{fpthead}\textbf{Definition}}\\\hline
+}{\end{tabular}\endgroup\par\addvspace{6bp}}
 \newcommand\acro[2]{#1 & #2\\\hline}
 
 %% ---- Appendices -------------------------------------------------------------
