@@ -21,16 +21,16 @@ The review uses one theoretical frame, the ReAct pattern, in which a model alter
 In this report, an answer is called grounded when its claims come from the observations returned by actions rather than from the model's parameters, and the harness decides which observations exist and how the answer is checked against them.
 \Cref{tab:key-studies} gives the key studies for each problem, and each problem yields one lesson.
 
-For Problem 1, computation belongs in a program and figures in a tool.
+For Problem~1, computation belongs in a program and figures in a tool.
 Writing the computation as a program gained about \qty{12}{\percent} on average over chain of thought \parencite{chen2023program}, and accuracy on addition depends even on how digits are split into tokens \parencite{singh2024tokenization}.
 A data tool lets a model fetch figures that it would otherwise recall wrongly \parencite{kang2023deficiency}, yet retrieval alone still left most questions on company filings unanswered or wrong \parencite{islam2023financebench}.
 
-For Problem 2, memory that the model must search fails when information spans sessions or changes.
+For Problem~2, memory that the model must search fails when information spans sessions or changes.
 ChatGPT and Coze, two assistants with memory, answered only \qtyrange{25}{71}{\percent} of questions correctly even in a setting ten times shorter than the benchmark \parencite{wu2025longmemeval}.
 Over long histories, no memory method answered more than \qty{28}{\percent} of multi-hop questions whose stored facts had been replaced \parencite{hu2025memoryagentbench}.
 When the agent writes its own memory, text planted in a web page or a tool result can also become a rule \parencite{greshake2023injection}.
 
-For Problem 3, Vietnamese firms report under Vietnamese Accounting Standards, which only partly converge with IFRS \parencite{nguyen2025finstat2sql}, and among the studies reviewed only this one works on such statements, so the evidence on data comes from the documentation of the sources themselves (\cref{tab:systems}).
+For Problem~3, Vietnamese firms report under Vietnamese Accounting Standards, which only partly converge with IFRS \parencite{nguyen2025finstat2sql}, and among the studies reviewed only this one works on such statements, so the evidence on data comes from the documentation of the sources themselves (\cref{tab:systems}).
 
 \begin{table}[H]
   \centering
@@ -39,17 +39,17 @@ For Problem 3, Vietnamese firms report under Vietnamese Accounting Standards, wh
     \toprule
     {Study} & {Data or setting} & {Main result} & {Limitation stated by the authors}\\
     \midrule
-    \multicolumn{4}{@{}l}{\emph{Problem 1: wrong figures}}\\
+    \multicolumn{4}{@{}l}{\emph{Problem~1: wrong figures}}\\
     \textcite{zhao2024financemath} & \num{1200} financial problems over text and tables & GPT-4o \qty{60.9}{\percent}, human experts about \qty{92}{\percent} & Answer extraction is imperfect, so accuracy is an approximate lower bound\\
     \textcite{chen2023program} & Math and financial question sets & About \qty{12}{\percent} average gain over chain of thought & Running generated code carries risk; weak on complex algebra\\
     \textcite{kang2023deficiency} & Stock prices and other financial tasks & Llama2-7B prices off by about \num{6358} US dollars without tools; all tool calls correct with one example & Tasks do not cover all of finance; mitigations are task-specific\\
     \textcite{islam2023financebench} & Questions on public company filings & GPT-4-Turbo with a shared vector store: 20 of 150 answers incorrect, 101 not answered & Single-turn questions on one listed company; some questions simple or ambiguous\\
-    \multicolumn{4}{@{}l}{\emph{Problem 2: memory for an investor}}\\
+    \multicolumn{4}{@{}l}{\emph{Problem~2: memory for an investor}}\\
     \textcite{zhao2025prefeval} & \num{3000} user preferences and queries, contexts up to \num{100000} tokens & Zero-shot preference following below \qty{10}{\percent} after ten turns for most models & Synthetic preferences; factual accuracy of answers not evaluated\\
     \textcite{wu2025longmemeval} & 500 questions over long chat histories & ChatGPT and Coze \qtyrange{25}{71}{\percent} correct in a setting ten times shorter & No limitations section\\
     \textcite{hu2025memoryagentbench} & Four memory competencies in multi-turn settings & At most \qty{28}{\percent} on multi-hop questions with replaced facts over long histories & Only a set of representative memory agents tested\\
     \textcite{takayanagi2025advisors} & User study, 64 participants, an 8B LLM advisor & Wrongly captured preferences can steer investors to unsuitable assets & No limitations section\\
-    \multicolumn{4}{@{}l}{\emph{Problem 3: Vietnamese market data}}\\
+    \multicolumn{4}{@{}l}{\emph{Problem~3: Vietnamese market data}}\\
     \textcite{nguyen2025finstat2sql} & Synthetic questions on Vietnamese financial statements & Fine-tuned 7B model \qty{61.33}{\percent} accuracy & Only VN30 and HNX30 firms; closed models costly to deploy\\
     \bottomrule
   \end{tabularx}
@@ -58,29 +58,33 @@ For Problem 3, Vietnamese firms report under Vietnamese Accounting Standards, wh
 
 \section{Technological Advancements}\label{sec:advances}
 Three technologies address part of these problems, and each leaves part open.
-Tool calling lets a model ask the program to run a function and read its result \parencite{qin2024tool}; it gives the model data and computation, but nothing in it checks that the final answer uses them (Problem 1).
-Agent harnesses have become open platforms with agent loops and several agents \parencite{wang2025openhands}, but models use the middle of a long context poorly \parencite{liu2024lost}, so a rule given early in a long conversation is easily missed, and one given in an earlier session is not in the context at all (Problem 2).
-MCP defines how a program offers tools and data to a model through any harness that implements an MCP client \parencite{modelcontextprotocol2025specification}; it does not prescribe units or provenance for a result (Problem 3), and tool descriptions can carry hidden instructions \parencite{hou2026model}.
+Tool calling lets a model ask the program to run a function and read its result \parencite{qin2024tool}; it gives the model data and computation, but nothing in it checks that the final answer uses them (Problem~1).
+Agent harnesses have become open platforms with agent loops and several agents \parencite{wang2025openhands}, but models use the middle of a long context poorly \parencite{liu2024lost}, so a rule given early in a long conversation is easily missed, and one given in an earlier session is not in the context at all (Problem~2).
+MCP defines how a program offers tools and data to a model through any harness that implements an MCP client \parencite{modelcontextprotocol2025specification}; it does not prescribe units or provenance for a result (Problem~3), and tool descriptions can carry hidden instructions \parencite{hou2026model}.
 
 \section{Comparison of Existing Systems}\label{sec:comparison}
-\Cref{tab:systems} compares existing systems on the three problems; each of its last three columns corresponds to one problem of \cref{sec:problem}.
+\Cref{tab:systems} compares four kinds of systems.
+Coding and general-purpose harnesses run an agent loop with tools and read instruction files written by the user, but have no market data built in and no documented check of figures; research harnesses for software tasks study the same loop on code.
+Language models and agents for finance work on financial data, but the models call no tools when they answer and the trading agents aim at returns in back-tests.
+Vietnamese market-data libraries supply the data but are not agents, and each covers only part of it.
+Each of the last three columns of the table corresponds to one problem of \cref{sec:problem}.
 
 %% Evidence: E67.
-\begin{table}[htb]
+\begin{table}[tp]
   \centering
   \caption{Existing systems compared on the three problems}\label{tab:systems}
   \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} L L L@{}}
     \toprule
-    {System} & {Type} & {Figures (Problem 1)} & {Memory (Problem 2)} & {Vietnamese data (Problem 3)}\\
+    {System} & {Type} & {Figures (Problem~1)} & {Memory (Problem~2)} & {Vietnamese data (Problem~3)}\\
     \midrule
     Claude Code \parencite{anthropic2025claudecode}, Codex CLI \parencite{openai2025codexcli}, Cursor \parencite{anysphere2026cursor}; all USA & Commercial coding harnesses & No documented check of figures against tool results & User-written instruction files for code (CLAUDE.md, AGENTS.md, Cursor rules) \parencite{anthropicndmemory,anyspherendrules}; notes written by the agent \parencite{openaindmemories} & None built in\\
-    OpenCode \parencite{anomaly2025opencode} & Open-source general-purpose harness, built for coding & No documented check & Project instruction files (AGENTS.md or CLAUDE.md) \parencite{anomalyndrules} & None built in; connects to MCP servers\\
+    OpenCode \parencite{anomaly2025opencode} & Open-source general-purpose harness & No documented check & Project instruction files (AGENTS.md or CLAUDE.md) \parencite{anomalyndrules} & None built in; connects to MCP servers\\
     DeepSeek Harness \parencite{deepseekai2026harness} & Open-source general-purpose harness & No documented check & Instruction files (AGENTS.md, CLAUDE.md) \parencite{deepseekai2026instructions}; earlier rules found by searching past sessions & None built in\\
-    \textcite{yang2024sweagent}; \textcite{wang2025openhands} & Research harnesses & \multicolumn{3}{l}{Built for software development}\\
+    \textcite{yang2024sweagent}; \textcite{wang2025openhands} & Research harnesses for software development & No documented check & Not documented & None\\
     \textcite{wu2023bloomberggpt}; \textcite{yang2023fingpt} & Language models for finance & A model, not a harness: no data tools or checks when it answers & None & None\\
     \textcite{yang2024finrobot} & Open-source financial agent platform & No documented check & Not documented & No Vietnamese market data\\
     \textcite{yu2023finmem}; \textcite{zhang2024finagent}; \textcite{yu2024fincon} & Research trading agents & Aim at returns in back-tests, not at traced answers & Written by the agents to improve trading & None\\
-    vnstock \parencite{vnstockndarchitecture}; SSI FastConnect \parencite{ssindfastconnect}; DNSE OpenAPI \parencite{dnsendopenapi} & Vietnamese market-data libraries and interfaces & \multicolumn{2}{l}{Not agents} & Each covers part of the data, with its own access rules and units\\
+    vnstock \parencite{vnstockndarchitecture}; SSI FastConnect \parencite{ssindfastconnect}; DNSE OpenAPI \parencite{dnsendopenapi} & Vietnamese market-data libraries and interfaces & Not agents: they return data, not answers & None & Each covers part of the data, with its own access rules and units\\
     OpenTrading (this project) & Harness for financial research & Figures traced to tool results; not measured by the benchmark (\cref{sec:reliability}) & Entries written only by the user & One data server with stated availability and provenance\\
     \bottomrule
   \end{tabularx}

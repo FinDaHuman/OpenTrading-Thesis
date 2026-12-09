@@ -2,11 +2,11 @@
 \chapter{Methodology}\label{ch:methodology}
 
 \section{Research Questions and Objectives}\label{sec:rq}
-The objectives of \cref{sec:objective} are turned into three research questions (RQs): RQ1 covers problems 1 and 2, RQ2 covers problem 3, and RQ3 tests the hypothesis of \cref{sec:problem}; \cref{sec:rq-answers} answers them.
+The objectives of \cref{sec:objective} are turned into three research questions (RQs): RQ1 covers problems 1 and 2, RQ2 covers problem~3, and RQ3 tests the hypothesis of \cref{sec:problem}; \cref{sec:rq-answers} answers them.
 \begin{description}
-  \item[RQ1.~] Can a harness enforce in code, and not only ask in its prompt, that the figures of a financial answer come from tool results or from programs (problem 1) and that the investor's stored rules reach the model in every turn (problem 2)?
+  \item[RQ1.~] Can a harness enforce in code, and not only ask in its prompt, that the figures of a financial answer come from tool results or from programs (problem~1) and that the investor's stored rules reach the model in every turn (problem~2)?
   Measure: for each rule of \cref{sec:algorithm}, automated tests show whether the code behaves as designed (\cref{sec:testing}); the benchmark shows the effect on answers for memory and for refusal tasks (\cref{sec:validation}), while the effect of the stop gate and of figure tracing is not measured.
-  \item[RQ2.~] How should a market-data server return the results of many providers so that the agent knows the availability, the source and the time of each figure (problem 3)?
+  \item[RQ2.~] How should a market-data server return the results of many providers so that the agent knows the availability, the source and the time of each figure (problem~3)?
   Measure: whether every tool replies in one envelope that states them, checked by a contract check that calls the tools with live data and by a test of the stated units of price tools.
   \item[RQ3.~] With the same model and the same data, does OpenTrading answer more financial tasks correctly than two general-purpose harnesses, OpenCode and DeepSeek Harness, and with how many tokens?
   Measure: accuracy, an exact sign test on paired results, and time and token use (\cref{sec:metrics}); the answer is in \cref{sec:results}.
@@ -187,7 +187,7 @@ Tracing cannot show that a figure is correct, since a figure may match by chance
 %% Evidence: E27.
 
 \label{sec:memory}
-Investor memory addresses problem 2.
+Investor memory addresses problem~2.
 An investor sets rules, such as not trading on margin, forms views on companies, draws lessons and records decisions (\cref{tab:memory-kinds}), and expects them to persist across sessions, while a model starts each session with a fresh context \parencite{anthropicndmemory}.
 Memory systems in the literature let the agent write its own memory, from paged tiers \parencite{packer2023memgpt} to stored reflections \parencite{park2023generative,shinn2023reflexion} and self-linked notes \parencite{xu2025amem}, surveys separate working from long-term memory \parencite{sumers2024cognitive,zhang2025survey}, and financial agents write their own memory for trading \parencite{yu2023finmem}.
 OpenTrading makes the opposite choice: only the user can save a memory entry, and the model can at most propose one through a suggestion card that opens the memory form (\cref{sec:memory-flow}).
