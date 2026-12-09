@@ -1,6 +1,10 @@
 %% fptharvard.cbx -- in-text citations of the Curtin Harvard guide.
 \ProvidesFile{fptharvard.cbx}[2026/11/25 v1.0 Harvard (Curtin) citation style]
 \RequireCitationStyle{authoryear-comp}
+% authoryear.cbx turns uniquename and uniquelist on, which would print "(Qin, Y., Hu, S. et al. 2024)";
+% the guide adds initials when cited authors share a family name, (Hamilton, C.L. 1994), and shows them only
+% for the author named first: (Leeder et al. 1996), (Madden & Hogan, 1997)
+\ExecuteBibliographyOptions{uniquename=init,uniquelist=false}
 \ExecuteBibliographyOptions{sortcites=true,autocite=inline,ibidtracker=false}
 \newif\iffpt@nocomma
 % (Madden & Hogan, 1997) but Madden and Hogan (1997)
@@ -23,12 +27,12 @@
 \AtEveryCitekey{\global\fpt@nocommafalse}
 \DeclareNameFormat{labelname}{%
   \ifnumequal{\value{listcount}}{1}{\global\fpt@nocommafalse}{}%
-  \ifnumequal{\value{uniquename}}{0}
+  \ifboolexpr{test {\ifnumequal{\value{uniquename}}{0}} or test {\ifnumgreater{\value{listcount}}{1}}}
     {\usebibmacro{name:family}{\namepartfamily}{\namepartgiven}{\namepartprefix}{\namepartsuffix}}
     {\ifdefstring{\blx@delimcontext}{textcite}
       {\usebibmacro{name:given-family}{\namepartfamily}{\namepartgiveni}{\namepartprefix}{\namepartsuffix}}
       {\usebibmacro{name:family-given}{\namepartfamily}{\namepartgiveni}{\namepartprefix}{\namepartsuffix}%
-       \global\fpt@nocommatrue}}%
+       \ifnumequal{\value{listcount}}{\value{liststop}}{\global\fpt@nocommatrue}{}}}%
   \ifboolexpr{test {\ifnumequal{\value{listcount}}{\value{liststop}}} and test \ifmorenames}{\global\fpt@nocommatrue}{}%
   \usebibmacro{name:andothers}}
 \endinput

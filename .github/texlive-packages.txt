@@ -22,6 +22,7 @@ lastpage
 latexmk
 lualatex-math
 multirow
+needspace
 pdftexcmds
 siunitx
 titlesec
