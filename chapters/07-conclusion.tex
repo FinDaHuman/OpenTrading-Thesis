@@ -4,14 +4,14 @@
 \section{Summary of Findings}\label{sec:summary}
 The project built OpenTrading \ThesisGet{otversion}, a harness for financial research on Vietnamese equities, and compared it with two general-purpose harnesses; its findings follow the three problems of \cref{sec:problem}.
 
-For wrong figures (problem 1), the harness instructs the model to take figures from tool results and to run arithmetic as programs, and it traces the figures of each answer to the numbers that the model has read; these parts pass their automated tests.
+For wrong figures (problem~1), the harness instructs the model to take figures from tool results and to run arithmetic as programs, and it traces the figures of each answer to the numbers that the model has read; these parts pass their automated tests.
 The benchmark did not measure their effect: calculation and lookup tasks did not separate the harnesses, no harness gave a number where the data does not exist, and the stop gate never acted.
 
-For the investor's memory (problem 2), the benchmark measured the path of constraints, the only kind of entry that its tasks stored.
+For the investor's memory (problem~2), the benchmark measured the path of constraints, the only kind of entry that its tasks stored.
 OpenTrading answered 58 of the 59 memory tasks correctly, against 50 for DeepSeek Harness and 30 for OpenCode, and all 46 tasks in which a rule had to outlast its session.
 These tasks were written by the group.
 
-For scattered Vietnamese data (problem 3), one data server collects the providers behind 175 tools whose results state their availability, source and time.
+For scattered Vietnamese data (problem~3), one data server collects the providers behind 175 tools whose results state their availability, source and time.
 Units are stated only for the checked price tools, and the live contract check has no recorded run, so the second objective was met in part.
 
 Overall, OpenTrading answered 279 of 300 tasks correctly, against 266 for DeepSeek Harness and 245 for OpenCode, with differences significant at the 5 per cent level in an exact sign test, and used about half the tokens per correct answer.
