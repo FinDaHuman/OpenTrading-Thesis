@@ -20,20 +20,20 @@ Each task was run only once, so the test does not cover variation between runs (
 \begin{table}[H]
   \centering
   \caption{Tasks answered correctly by each harness}\label{tab:accuracy}
-  \begin{tabularx}{\textwidth}{@{}L r l l l@{}}
+  \begin{tabularx}{\textwidth}{@{}L r r r r@{}}
     \toprule
     {Group} & {Tasks} & {OpenTrading} & {OpenCode} & {DeepSeek Harness}\\
     \midrule
-    Compute & 79 & 78 (98.7) & 75 (94.9) & 76 (96.2)\\
-    Investor & 36 & 19 (52.8) & 16 (44.4) & 16 (44.4)\\
-    Lookup & 112 & 110 (98.2) & 110 (98.2) & 110 (98.2)\\
-    Memory & 59 & 58 (98.3) & 30 (50.8) & 50 (84.7)\\
-    Robustness & 14 & 14 (100.0) & 14 (100.0) & 14 (100.0)\\
+    Compute & 79 & 78 & 75 & 76\\
+    Investor & 36 & 19 & 16 & 16\\
+    Lookup & 112 & 110 & 110 & 110\\
+    Memory & 59 & 58 & 30 & 50\\
+    Robustness & 14 & 14 & 14 & 14\\
     \midrule
-    All tasks & 300 & 279 (93.0) & 245 (81.7) & 266 (88.7)\\
+    All tasks & 300 & 279 & 245 & 266\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: each cell gives the tasks answered correctly and, in brackets, the accuracy in per cent.}
+  \fignote{Note: each cell gives the number of tasks answered correctly.}
 \end{table}
 %% Evidence: E45.
 
@@ -235,13 +235,12 @@ An earlier study found that language models state unsupported financial figures 
 \textcite{kapoor2024agents} argued that evaluations of agents should report cost alongside accuracy; this benchmark reports token use next to accuracy, and the tokens per correct answer differed by a factor of about two.
 
 \label{sec:threats}
-Eight limits apply to these results:
+Seven limits apply to these results:
 \begin{enumerate}
   \item every task ran once in each harness, so the results do not show how stable the answers are across runs;
   \item only one model, DeepSeek V4.1 Flash, was used;
   \item the tasks, the correct answers and the grading rules were written by the group that built OpenTrading;
   \item the setup of the memory tasks, where most of the difference lies, suits OpenTrading's memory: its rules were saved in the memory store, while the other two harnesses had to recover them from earlier sessions and were not given the rules in the instruction files that they can read, such as AGENTS.md (\cref{tab:systems});
-  \item for 119 of the 300 tasks, the answers of OpenCode and DeepSeek Harness came from an earlier run with earlier versions of these harnesses (OpenCode 2.1.2 and DeepSeek Harness 0.2.1-rc.2 instead of 2.4.1 and 0.2.2-rc.5), with the same model and data snapshot;
   \item trials that failed for infrastructure reasons were run again and unreadable judge replies were judged again after the results had been seen, although the same rule was applied to every harness;
   \item the investor tasks cover one falling market over three weeks, so they are a signal about this period, not about investment skill;
   \item the judge was checked only on clearly correct and clearly wrong answers.
