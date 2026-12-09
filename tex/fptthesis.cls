@@ -362,13 +362,15 @@
 % submission statement, degree, campus and date. \SchoolCover stays for the replica test.
 \newcommand\ThesisCover{%
   \clearpage\thispagestyle{empty}%
+  % double frame around the page: thick outer line, thin inner line
+  \AddToShipoutPictureBG*{\AtPageLowerLeft{\setlength\unitlength{1bp}%
+    \linethickness{2bp}\put(36,36){\framebox(523.28,769.89){}}%
+    \linethickness{0.6bp}\put(41,41){\framebox(513.28,759.89){}}}}%
   \begingroup\fpt@cal{11}{\fpt@measuremembers}\endgroup
   \begingroup\centering\parskip0pt
   \vspace*{-6bp}%
   {\includegraphics[width=110.75bp,height=43.19bp]{\fpt@logoschool}\par}%
-  \vspace{72bp}%
-  {\fpt@cal{13}{\MakeUppercase{\fpt@get{reporttype}}}\par}%
-  \vspace{14bp}%
+  \vspace{76bp}%
   {\color{fptrule}\rule{120bp}{0.8bp}\par}%
   \vspace{18bp}%
   {\fpt@cambria\fontsize{24bp}{30bp}\selectfont\fpt@get{title}\par}%
@@ -388,7 +390,7 @@
   \vfill
   {\fpt@cal{12}{\fpt@get{degree}}\par}\vspace{4bp}%
   {\fpt@cal{12}{\fpt@get{campus}}\par}\vspace{4bp}%
-  {\fpt@cal{12}{Hanoi, \fpt@get{date}}\par}%
+  {\fpt@cal{12}{Hanoi, \fpt@get{coverdate}}\par}%
   \endgroup\clearpage}
 
 %% ---- Cover page 2: supervisor's title page --------------------------------
