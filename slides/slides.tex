@@ -1,0 +1,19 @@
+%% Slides of Group 11 for the first defence (AIP491). Build: latexmk (see README.md).
+%% Every number is the thesis's; the notes give its evidence ID (rules/05-evidence.md).
+\documentclass[aspectratio=169,11pt,t]{beamer}
+\ifdefined\OTDNotes\setbeameroption{show notes on second screen=right}\else\setbeameroption{hide notes}\fi
+\usetheme{otd}
+\usepackage[british]{babel}
+\usepackage{csquotes}
+\usepackage{appendixnumberbeamer}
+\usepackage[backend=biber,style=fptharvard,uniquename=false,uniquelist=false,maxcitenames=2]{biblatex}
+\addbibresource{references.bib}
+\renewcommand*{\bibfont}{\fontsize{7.5}{9.5}\selectfont\raggedright}
+% links land on the whole page (Fit), not on a point inside it: the slides are shown one page per screen
+\hypersetup{pdfview=Fit,pdfstartview=Fit}
+
+\begin{document}
+\input{content/main}
+\appendix
+\input{content/backup}
+\end{document}

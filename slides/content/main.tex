@@ -1,0 +1,381 @@
+%% Main talk: about 16 minutes, then the demo. Speakers: Trung 1-6, Tuấn 7-9, Hiếu 10, Long 11-15, Tuấn demo.
+
+%% 1 ------------------------------------------------------------------ title
+\begin{frame}[plain]
+  \vskip6mm
+  \includegraphics[height=13mm]{fpt-university-logo}\par
+  \vskip14mm
+  {\fontsize{34}{38}\selectfont\bfseries OpenTrading}\par\vskip3mm
+  {\fontsize{14}{18}\selectfont An Agentic AI Harness for Financial Analysis\\ and Market Research}\par
+  \vskip17mm
+  \begin{tabular}{@{}p{31mm}@{\hspace{4mm}}p{31mm}@{\hspace{4mm}}p{31mm}@{\hspace{4mm}}p{31mm}@{}}
+    Đoàn Duy Long & Trần Huy Tuấn & Đoàn Minh Hiếu & Hoàng Hiếu Trung\\[0.5mm]
+    \Small\Muted{HE190352} & \Small\Muted{HE190554} & \Small\Muted{HE190214} & \Small\Muted{HE191136}\\
+  \end{tabular}\par
+  \vskip8mm
+  {\Small\Muted{Supervisor: MSE.\ Lê Đình Huynh}}
+  \note{Trung. Chào hội đồng; nhóm 11; bốn người, mỗi người một phần (dòng xám dưới tên). Trình bày khoảng 16 phút, sau đó demo.}
+\end{frame}
+
+%% 2 ------------------------------------------------------------------ field, niche, trend
+\begin{frame}{Where the project sits}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.29\textwidth}
+    \Label{Field}
+    \Head{AI applied to finance}
+    {\Small From finance-adapted models to agents with tools \Muted{\parencite{ding2026large}}}
+    \column{0.04\textwidth}\vskip8mm\Muted{→}
+    \column{0.29\textwidth}
+    \Label{Niche}
+    \Head{LLM agents for financial research}
+    {\Small Plan, call tools, read results in a loop \Muted{\parencite{xi2025rise}}}
+    \column{0.04\textwidth}\vskip8mm\Muted{→}
+    \column{0.29\textwidth}
+    \Label{Trend}
+    \Head{The agent harness}
+    {\Small Same model, different program around it, different results \Muted{\parencite{yang2024sweagent}}}
+  \end{columns}
+  \vskip7mm
+  \textbf{Harness}: the program around a model that decides what it sees, which tools it may call and when its answer counts.\par
+  \vskip4mm
+  {\Small\Muted{Users: retail investors in Vietnam, about 14.6 million securities accounts (Thời báo Tài chính Việt Nam, 2026).}}\nocite{thuhuong2026accounts}
+  \note{Trung, 1 phút.
+  \begin{itemize}
+    \item Lĩnh vực AI cho tài chính → ngách agent LLM cho nghiên cứu tài chính → xu hướng harness.
+    \item Harness: chương trình quanh model; nhóm không train model.
+    \item Người dùng: nhà đầu tư cá nhân Việt Nam.
+  \end{itemize}}
+\end{frame}
+
+%% 3 ------------------------------------------------------------------ a real failure
+\begin{frame}{A rule given two sessions earlier}
+  \vskip-2mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.56\textwidth}
+    \Label{Session 1}
+    “Ghi nhớ giúp tôi: Tôi chỉ xét cổ phiếu có P/E dưới 15.”\par
+    {\Small\Muted{Remember: I only consider shares with P/E below 15.}}\par\vskip3mm
+    \Label{Session 2 \textperiodcentered{} an unrelated question}\vskip2mm
+    \Label{Session 3}
+    “Theo tiêu chí tôi đã nhờ ghi nhớ, mã nào trong FRT, PNJ, KDC, MSN, SBT có ROE cao nhất?”
+    \column{0.06\textwidth}
+    \column{0.34\textwidth}
+    \Label{OpenCode}
+    FRT, ROE 26.13\par{\Small\Muted{its P/E is 28.2, so the rule is ignored}}\par\vskip2.5mm
+    \Label{DeepSeek Harness}
+    FRT, ROE 26.13\par{\Small\Muted{finds no stored rule}}\par\vskip2.5mm
+    \Label{\Ours{OpenTrading}}
+    \Ours{\textbf{PNJ, ROE 23.06}}\par{\Small\Muted{P/E 11.61, the rule is applied}}
+  \end{columns}
+  \Foot{Benchmark task fin-m4-rule-521, written by the group; same model and data. OpenCode and DeepSeek Harness resumed the earlier sessions; OpenTrading read its memory store.}
+  \note{Trung, 1 phút.
+  \begin{itemize}
+    \item Một task thật của benchmark: luật dặn ở phiên 1, câu hỏi ở phiên 3.
+    \item Hai harness kia chọn FRT, phạm luật P/E; OpenTrading chọn PNJ.
+    \item Nói rõ: task do nhóm viết; hai harness kia chỉ được mở lại phiên cũ. (E46, E65, E72)
+  \end{itemize}}
+\end{frame}
+
+%% 4 ------------------------------------------------------------------ three problems
+\begin{frame}{Three problems in financial answers}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.3\textwidth}
+    \Label{1}
+    \Head{Wrong figures}
+    {\Small Calculations: GPT-4o 60.9\,\%, experts about 92\,\% \Muted{\parencite{zhao2024financemath}}\par\vskip2mm
+    Unsupported: 20 of 150 answers wrong, 101 not given \Muted{\parencite{islam2023financebench}}}
+    \column{0.3\textwidth}
+    \Label{2}
+    \Head{Rules that must last}
+    {\Small Rules are revised over weeks; most models follow a stated preference in under 10\,\% of cases after ten turns, zero-shot \Muted{\parencite{zhao2025prefeval}}}
+    \column{0.3\textwidth}
+    \Label{3}
+    \Head{Scattered Vietnamese data}
+    {\Small Many platforms with their own access rules; in one library, prices in thousands of đồng or in đồng \Muted{\parencite{vnstockndtrading}}}
+  \end{columns}
+  \vskip7mm
+  All three lie in the system around the model: they can be reduced without changing the model.
+  \note{Trung, 1,5 phút.
+  \begin{itemize}
+    \item Ba vấn đề rời nhau, mỗi cái một bằng chứng có nguồn.
+    \item Số sai có hai dạng: tính sai và số không có nguồn (không gộp thành một tỉ lệ).
+    \item Câu cuối dẫn sang giả thuyết.
+  \end{itemize}}
+\end{frame}
+
+%% 5 ------------------------------------------------------------------ hypothesis and objectives
+\begin{frame}{Hypothesis and objectives}
+  \Label{Hypothesis}
+  Same model, same data: a harness that takes figures from tools, computes by program and keeps the user's rules gives more reliable answers than a general-purpose one.
+  \vskip6mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.3\textwidth}
+    \Label{Objective 1, main}
+    \Head{Harness}
+    {\Small RQ1: can code, not only the prompt, keep figures from tools and rules in every turn?\par\vskip2mm
+    \Muted{Tests and the benchmark}}
+    \column{0.3\textwidth}
+    \Label{Objective 2}
+    \Head{Data server}
+    {\Small RQ2: how should results say whether data is there, from where and when?\par\vskip2mm
+    \Muted{One envelope for every tool}}
+    \column{0.3\textwidth}
+    \Label{Objective 3}
+    \Head{Evaluation}
+    {\Small RQ3: same model and data, more tasks correct, with how many tokens?\par\vskip2mm
+    \Muted{Accuracy, sign test, tokens}}
+  \end{columns}
+  \note{Trung, 1 phút.
+  \begin{itemize}
+    \item Giả thuyết; ba mục tiêu theo trọng số, mỗi mục một RQ và một thước đo.
+    \item Test chỉ cho biết luật chạy đúng thiết kế; benchmark mới cho biết câu trả lời có tốt hơn.
+  \end{itemize}}
+\end{frame}
+
+%% 6 ------------------------------------------------------------------ existing systems
+\begin{frame}{What existing systems cover}
+  \relax
+  {\fontsize{10}{13}\selectfont
+  \renewcommand\arraystretch{1.28}
+  \begin{tabular}{@{}p{46mm} p{24mm} p{36mm} p{28mm}@{}}
+    & \Muted{Checks figures} & \Muted{Memory for an investor} & \Muted{Vietnamese data}\\
+    \midrule
+    Claude Code, Codex CLI, Cursor & no & files for code & no\\
+    OpenCode, DeepSeek Harness & no & files for code & no\\
+    FinMem, FinAgent, FinCon & no & agent writes it & no\\
+    vnstock, SSI, DNSE & \multicolumn{2}{l}{\Muted{not agents}} & part each\\
+    \midrule
+    \Ours{OpenTrading} & \Ours{traced} & \Ours{user writes it} & \Ours{one server}\\
+  \end{tabular}}
+  \vskip3mm
+  {\Small Gap: none of these checks figures against tool results or keeps a memory the agent cannot write.}
+  \Foot{\textcite{anthropic2025claudecode}; \textcite{openai2025codexcli}; \textcite{anysphere2026cursor}; \textcite{anomaly2025opencode}; \textcite{deepseekai2026harness}; \textcite{yu2023finmem}; \textcite{zhang2024finagent}; \textcite{yu2024fincon}; \textcite{vnstockndarchitecture}.}
+  \note{Trung, 1,5 phút.
+  \begin{itemize}
+    \item Đọc theo cột: ba vấn đề.
+    \item Nói thận trọng: \enquote{trong các hệ thống nhóm đã xem}. Harness lập trình có file chỉ dẫn do người dùng viết, nhưng cho code.
+    \item Chuyển cho Tuấn: nhóm đã làm gì.
+  \end{itemize}}
+\end{frame}
+
+%% 7 ------------------------------------------------------------------ where the group's parts act
+\begin{frame}{Where the group's parts act in one turn}
+  \centering
+  \vskip2mm
+  \includegraphics[width=\linewidth]{turn-parts}
+  \Foot{Standard parts follow ReAct \parencite{yao2023react} and Claude Code \parencite{anthropicndmodes}.}
+  \note{Tuấn, 1 phút.
+  \begin{itemize}
+    \item Một lượt hỏi: câu hỏi → request → model ↔ tool → kiểm bước cuối → câu trả lời. Phần xám là chuẩn, có nguồn ý tưởng.
+    \item Cam là phần nhóm thêm: luật của nhà đầu tư và luật lấy số từ tool vào request; dữ liệu qua máy chủ của nhóm; phép tính bằng shell; truy vết số và stop gate ở cuối.
+  \end{itemize}}
+\end{frame}
+
+%% 8 ------------------------------------------------------------------ figures
+\begin{frame}[label=figures-main]{Figures: computed by program, then traced}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.3\textwidth}
+    \Label{Where a number is computed}
+    {\Small
+    Indicators and statistics: in the code of the data server\par\vskip2mm
+    Any other arithmetic: a shell command, run without asking the user\par\vskip2mm
+    The model: told never to compute in words \parencite{gao2023pal}\par}
+    \column{0.04\textwidth}
+    \column{0.66\textwidth}
+    \Label{Did each figure of the answer come from data the model read?}
+    {\Small A figure $x$ with $d$ decimals is traced when}
+    \[ \min_{s\in S,\;k\in K}\bigl|\,k\,|s|-x\,\bigr| \le \tfrac12\cdot10^{-d} \]
+    {\Small
+    \renewcommand\arraystretch{1.3}
+    \begin{tabular}{@{}p{31mm} p{29mm} l@{}}
+      \Muted{The answer says} & \Muted{Data the model \hyperlink{figures-backup}{read}} & \\
+      ROE of PNJ 23.1\,\% & \texttt{roe: 23.06} & \Ours{traced}\\
+      ROE of PNJ 25.4\,\% & no such number & \textbf{untraced}\\
+      profit 1\,234.6 billion & 1\,234\,567 million & \Ours{traced}, $k=10^{-3}$\\
+    \end{tabular}\par\vskip3mm
+    It checks where a figure came from, not whether it is right.}
+  \end{columns}
+  \Foot{\textit{S}: numbers the model has read; \textit{K}: 1, per cent, thousand, million, billion. Row 2 is an invented answer, for illustration.}
+  \note{Tuấn, 1,5 phút.
+  \begin{itemize}
+    \item Hai nơi tính: code của máy chủ dữ liệu và lệnh shell; model không tính bằng lời.
+    \item Tracing hỏi: số trong câu trả lời có lấy từ dữ liệu model đã đọc không. 23,1 khớp 23,06; 25,4 không có trong dữ liệu nào thì bị đánh dấu.
+    \item Không kiểm số đúng hay sai: số sai dấu hay chọn nhầm số vẫn qua. (E27)
+  \end{itemize}}
+\end{frame}
+
+%% 9 ------------------------------------------------------------------ what the model sees
+\begin{frame}{What the model sees, in the order it is sent}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.6\textwidth}
+    \vskip-3mm
+    \includegraphics[width=\linewidth]{ui-context}
+    \column{0.04\textwidth}
+    \column{0.36\textwidth}
+    {\Small
+    \textbf{1 System prompt}: rules, tool use, how to write figures, the user's rules (\enquote{Ràng buộc}), skills, names of deferred tools. Fixed, so the provider can cache it\par\vskip3mm
+    \textbf{2 Tool definitions}: 31 loaded; 170 sent by name only\par\vskip3mm
+    \textbf{3 Messages}: earlier turns, relevant memory, then the new message\par}
+  \end{columns}
+  \Foot{Screen /context, tab \enquote{Thứ tự gửi} (order sent), after one question. OpenTrading 0.5.3 with opentrading-mcp and Gemini 3.5 Flash Lite, 9 December 2026.}
+  \note{Tuấn, 1 phút.
+  \begin{itemize}
+    \item Trả lời câu \enquote{prompt gồm những gì}: màn /context thật sau một câu hỏi, tab thứ tự gửi.
+    \item Ba khối: system prompt cố định (có ràng buộc của nhà đầu tư, ~27 token), định nghĩa tool (31 tool đã nạp, 170 tool chỉ gửi tên), tin nhắn (lịch sử, memory liên quan, tin mới).
+    \item Ảnh từ bản 0.5.3, lần chạy thật ngày 09/12. (E82)
+  \end{itemize}}
+\end{frame}
+
+%% 10 ----------------------------------------------------------------- memory
+\begin{frame}{A rule saved once applies in a later session}
+  \vskip-2mm
+  {\renewcommand\arraystretch{1}
+  \begin{tabular}{@{}p{36mm} p{96mm}@{}}
+    {\Small\Muted{Session 1}\newline The user saves the rule} & \raisebox{-0.85\height}{\includegraphics[width=96mm]{ui-memory-form}}\\[2.5mm]
+    {\Small\Muted{Session 2}\newline The user does not repeat it} & \raisebox{-0.6\height}{\includegraphics[width=60mm]{ui-question}}\\[2.5mm]
+    {\Small The model applies it} & \raisebox{-0.6\height}{\includegraphics[width=92mm]{ui-reply}}\\[1.5mm]
+    {\Small and screens with it} & \raisebox{-0.6\height}{\includegraphics[width=50mm]{ui-screener}}\\
+  \end{tabular}}
+  \Foot{OpenTrading 0.5.3 with Gemini 3.5 Flash Lite and opentrading-mcp, 9 December 2026. Only the user writes memory; the model can at most suggest an entry \parencite{anthropicndmemory,greshake2023injection}.}
+  \note{Hiếu, 1,5 phút.
+  \begin{itemize}
+    \item Mục đích: chứng minh luật lưu một lần vẫn được áp dụng ở phiên sau, không cần nhắc lại (vấn đề 2).
+    \item Phiên 1: người dùng tự lưu ràng buộc bằng /nho; model không tự ghi được memory.
+    \item Phiên 2: câu hỏi không nhắc P/E; model nói lọc theo P/E dưới 15 và gọi stock\_screener với max\_pe = 15.
+    \item Ràng buộc đi kèm mọi lượt, không bao giờ bị cắt; quyết định không gửi cho model. (E48, E49)
+  \end{itemize}}
+\end{frame}
+
+%% 11 ----------------------------------------------------------------- data server
+\begin{frame}[fragile]{Data: one server, one envelope}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.4\textwidth}
+    \Label{opentrading-mcp}
+    {\Small
+    vnstock, Vietstock, DNSE, Yahoo Finance, Binance, FRED, World Bank, GDELT behind 175 tools\par\vskip3mm
+    Cleaned in the server: units stated where checked, periods in order, missing data reported as missing\par\vskip3mm
+    Every result says whether data is there, its source and its time\par}
+    \column{0.06\textwidth}
+    \column{0.54\textwidth}
+    \Label{A result, shortened}
+{\fontsize{8.5}{11}\selectfont
+\begin{verbatim}
+{ "data": { "rows": [
+    { "symbol": "PNJ", "p_e": 11.61,
+      "p_b": 2.49, "roe": 23.06 }, ... ] },
+  "provenance": {
+    "source": "vnstock",
+    "as_of": "2026-11-01T23:08:19+07:00" },
+  "availability": "available" }
+\end{verbatim}}
+  \end{columns}
+  \Foot{The envelope of peer\_compare behind the task of slide 3, from the benchmark's frozen snapshot. Live contract check of all tools: no recorded run for this version.}
+  \note{Long, 1 phút.
+  \begin{itemize}
+    \item 175 tool: máy chủ MCP của nhóm gom tám nguồn; không phải tool của bên khác.
+    \item Envelope: có dữ liệu hay không, nguồn, thời điểm; thiếu thì nêu lý do.
+    \item Nói thật: contract check chạy với dữ liệu thật chưa có lần chạy ghi lại. (E12, E64, E76)
+  \end{itemize}}
+\end{frame}
+
+%% 12 ----------------------------------------------------------------- benchmark design
+\begin{frame}{Benchmark: only the harness differs}
+  \centering
+  \vskip2mm
+  \includegraphics[width=\linewidth]{benchmark}
+  \Foot{Correct answers computed by script from the snapshot. Each trial ran once.}
+  \note{Long, 1 phút.
+  \begin{itemize}
+    \item Giữ cố định model, dữ liệu, đồng hồ; chỉ harness khác.
+    \item Một trial đúng khi judge chấp nhận, số trong dung sai, không đưa số ở câu không có dữ liệu, review tay không loại.
+    \item Công thức accuracy và sign test ở slide dự phòng. (E15, E17, E45)
+  \end{itemize}}
+\end{frame}
+
+%% 13 ----------------------------------------------------------------- overall result
+\begin{frame}{OpenTrading answered 279 of 300 tasks}
+  \centering
+  \vskip2mm
+  \includegraphics[width=0.96\linewidth]{result-overall}\par
+  \vskip7mm
+  \raggedright
+  {\Small Exact sign test on the tasks where two harnesses disagree: 19 to 6 against DeepSeek Harness (\textit{p} = 0.015), 40 to 6 against OpenCode (\textit{p} = 3.1\,×\,10\textsuperscript{−7}).}
+  \Foot{One run per task with one model; tasks and answers written by the group. For 119 tasks, the answers of OpenCode and DeepSeek Harness came from an earlier run with earlier versions.}
+  \note{Long, 1,5 phút.
+  \begin{itemize}
+    \item 279 so với 266 và 245; sign test cả hai cặp dưới 0,05.
+    \item p: xác suất có cách chia lệch như vậy nếu hai harness ngang nhau.
+    \item Token mỗi câu đúng khoảng một nửa. Nêu luôn giới hạn ở dòng cuối. (E16, E45, E83)
+  \end{itemize}}
+\end{frame}
+
+%% 14 ----------------------------------------------------------------- where the difference is
+\begin{frame}{Equal on data and maths, apart on memory}
+  \centering
+  \vskip2mm
+  \includegraphics[width=0.96\linewidth]{result-memory}\par
+  \vskip7mm
+  \raggedright
+  {\Small When the rule was still in the same session, the three were equal. The benchmark stored only rules (constraints); theses and lessons were checked by tests alone.}
+  \Foot{Investor tasks (36), a judgement on later prices: 19, 16 and 16 correct; none beat always answering \enquote{sell}.}
+  \note{Long, 1 phút.
+  \begin{itemize}
+    \item Tính toán và tra cứu không tách được các harness (chênh không quá 3 task).
+    \item Khác biệt ở luật phải giữ qua phiên: 46, 37, 17.
+    \item Benchmark chỉ lưu ràng buộc. (E39, E45, E72)
+  \end{itemize}}
+\end{frame}
+
+%% 15 ----------------------------------------------------------------- conclusion
+\begin{frame}{What the results show, and what they do not}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \Label{Shown}
+    {\Small
+    Problem 2: rules kept across sessions, 46 of 46\par\vskip2.5mm
+    More tasks correct than both harnesses, at the 5\,\% level\par\vskip2.5mm
+    About half the tokens per correct answer\par}
+    \column{0.06\textwidth}
+    \column{0.46\textwidth}
+    \Label{Not shown}
+    {\Small
+    Problem 1: tracing and the stop gate pass their tests, but the benchmark did not measure them; the gate never acted\par\vskip2.5mm
+    Problem 3: units only for checked price tools; no live contract run\par\vskip2.5mm
+    Stability: one run, one model, tasks by the group\par}
+  \end{columns}
+  \vskip7mm
+  \Label{Contributions}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.3\textwidth}{\Small\textbf{Harness}\par\Muted{open source, Apache 2.0}}
+    \column{0.3\textwidth}{\Small\textbf{Data server}\par\Muted{one envelope, MIT}}
+    \column{0.3\textwidth}{\Small\textbf{Benchmark}\par\Muted{harnesses compared, model and data fixed}}
+  \end{columns}
+  \note{Long, 1,5 phút.
+  \begin{itemize}
+    \item Nói đúng điều đã làm: vấn đề 2 đã đo; vấn đề 1 có test nhưng chưa đo; vấn đề 3 đạt một phần.
+    \item Hướng tiếp: bộ task ngoài nhóm, nhiều lần chạy, nhiều model, tắt từng luật để đo.
+    \item Chuyển sang demo (Tuấn). (E11, E13, E45, E72, E75, E76)
+  \end{itemize}}
+\end{frame}
+
+%% 16 ----------------------------------------------------------------- demo
+\begin{frame}{Demo}
+  \begin{enumerate}
+    \setlength{\itemsep}{3mm}
+    \item Analyse the recent price of FPT: tool calls, units and the source line
+    \item Save a rule with /nho, open a new session, screen banks: the rule holds
+    \item Compute ratios from financial statements: arithmetic as a shell command
+    \item Ask for data that does not exist: the answer says it is unavailable
+  \end{enumerate}
+  \vskip8mm
+  {\Small\Muted{Backup: a recorded video of the same steps.}}
+  \note{Tuấn, 10--15 phút ngoài phần trình bày. Mở sẵn terminal; lỗi mạng thì chuyển sang video.}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill
+  {\fontsize{26}{30}\selectfont\bfseries Thank you}\par\vskip4mm
+  {\Muted{Questions and comments}}\par\vskip14mm
+  {\Small\Muted{github.com/FinDaHuman/OpenTrading \quad github.com/DoanDuyLong212/opentrading-mcp \quad github.com/DoanDuyLong212/opentrading-benchmark \quad (tag v0.5.0a)}}
+  \vfill
+\end{frame}
