@@ -63,10 +63,14 @@ Agent harnesses have become open platforms with agent loops and several agents \
 MCP defines how a program offers tools and data to a model through any harness that implements an MCP client \parencite{modelcontextprotocol2025specification}; it does not prescribe units or provenance for a result (Problem 3), and tool descriptions can carry hidden instructions \parencite{hou2026model}.
 
 \section{Comparison of Existing Systems}\label{sec:comparison}
-\Cref{tab:systems} compares existing systems on the three problems; each of its last three columns corresponds to one problem of \cref{sec:problem}.
+\Cref{tab:systems} compares four kinds of systems.
+Coding and general-purpose harnesses run an agent loop with tools and read instruction files written by the user, but have no market data built in and no documented check of figures; research harnesses for software tasks study the same loop on code.
+Language models and agents for finance work on financial data, but the models call no tools when they answer and the trading agents aim at returns in back-tests.
+Vietnamese market-data libraries supply the data but are not agents, and each covers only part of it.
+Each of the last three columns of the table corresponds to one problem of \cref{sec:problem}.
 
 %% Evidence: E67.
-\begin{table}[htb]
+\begin{table}[tp]
   \centering
   \caption{Existing systems compared on the three problems}\label{tab:systems}
   \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} L L L@{}}
@@ -74,13 +78,13 @@ MCP defines how a program offers tools and data to a model through any harness t
     {System} & {Type} & {Figures (Problem 1)} & {Memory (Problem 2)} & {Vietnamese data (Problem 3)}\\
     \midrule
     Claude Code \parencite{anthropic2025claudecode}, Codex CLI \parencite{openai2025codexcli}, Cursor \parencite{anysphere2026cursor}; all USA & Commercial coding harnesses & No documented check of figures against tool results & User-written instruction files for code (CLAUDE.md, AGENTS.md, Cursor rules) \parencite{anthropicndmemory,anyspherendrules}; notes written by the agent \parencite{openaindmemories} & None built in\\
-    OpenCode \parencite{anomaly2025opencode} & Open-source general-purpose harness, built for coding & No documented check & Project instruction files (AGENTS.md or CLAUDE.md) \parencite{anomalyndrules} & None built in; connects to MCP servers\\
+    OpenCode \parencite{anomaly2025opencode} & Open-source general-purpose harness & No documented check & Project instruction files (AGENTS.md or CLAUDE.md) \parencite{anomalyndrules} & None built in; connects to MCP servers\\
     DeepSeek Harness \parencite{deepseekai2026harness} & Open-source general-purpose harness & No documented check & Instruction files (AGENTS.md, CLAUDE.md) \parencite{deepseekai2026instructions}; earlier rules found by searching past sessions & None built in\\
-    \textcite{yang2024sweagent}; \textcite{wang2025openhands} & Research harnesses & \multicolumn{3}{l}{Built for software development}\\
+    \textcite{yang2024sweagent}; \textcite{wang2025openhands} & Research harnesses for software development & No documented check & Not documented & None\\
     \textcite{wu2023bloomberggpt}; \textcite{yang2023fingpt} & Language models for finance & A model, not a harness: no data tools or checks when it answers & None & None\\
     \textcite{yang2024finrobot} & Open-source financial agent platform & No documented check & Not documented & No Vietnamese market data\\
     \textcite{yu2023finmem}; \textcite{zhang2024finagent}; \textcite{yu2024fincon} & Research trading agents & Aim at returns in back-tests, not at traced answers & Written by the agents to improve trading & None\\
-    vnstock \parencite{vnstockndarchitecture}; SSI FastConnect \parencite{ssindfastconnect}; DNSE OpenAPI \parencite{dnsendopenapi} & Vietnamese market-data libraries and interfaces & \multicolumn{2}{l}{Not agents} & Each covers part of the data, with its own access rules and units\\
+    vnstock \parencite{vnstockndarchitecture}; SSI FastConnect \parencite{ssindfastconnect}; DNSE OpenAPI \parencite{dnsendopenapi} & Vietnamese market-data libraries and interfaces & Not agents: they return data, not answers & None & Each covers part of the data, with its own access rules and units\\
     OpenTrading (this project) & Harness for financial research & Figures traced to tool results; not measured by the benchmark (\cref{sec:reliability}) & Entries written only by the user & One data server with stated availability and provenance\\
     \bottomrule
   \end{tabularx}

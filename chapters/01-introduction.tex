@@ -79,8 +79,8 @@ When asked, it may give a buy, hold or sell recommendation from the figures of i
 It has four limitations:
 \begin{enumerate}
   \item it depends on external data providers and on a data server hosted on a free plan;
-  \item free model tiers allow few requests per day;
-  \item shell commands are not isolated on Windows;
+  \item it does not include a model: the user supplies the key of a model provider, and a free tier, which allows as few as 20 requests per day (\cref{tab:risks}), answers only a few questions a day, because one question can take several requests;
+  \item on Windows, the shell commands that the model runs are not isolated: the optional sandbox exists only on Linux and macOS, so on Windows a command is held back only by the permission modes (\cref{tab:permission-modes});
   \item each harness ran every benchmark task only once.
 \end{enumerate}
-%% Evidence: E37.
+%% Evidence: E37; quota: E54--E56, E58 (tab:risks); sandbox: OpenTrading ae7ec48 src/core/tools/shell/sandbox.ts (bubblewrap on Linux, sandbox-exec on macOS, none on Windows).
