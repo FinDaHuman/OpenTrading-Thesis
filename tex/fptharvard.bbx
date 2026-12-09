@@ -16,6 +16,8 @@
 \DeclareNameAlias{author}{family-given}
 \DeclareNameAlias{fptinnames}{given-family}
 \DeclareLabeldate{\field{date}\field{year}\literal{nodate}}
+% two works of one author without a date: n.d.a, n.d.b, like 1993a, 1993b in the guide (biblatex would print n.d.[a])
+\DeclareFieldFormat{extradate}{\mknumalph{#1}}
 \DefineBibliographyExtras{english}{\protected\def\bibrangedash{-\penalty\hyphenpenalty}}
 \DefineBibliographyExtras{british}{\protected\def\bibrangedash{-\penalty\hyphenpenalty}}
 \renewcommand*{\finentrypunct}{\iftoggle{fpt@urlend}{}{\addperiod}}

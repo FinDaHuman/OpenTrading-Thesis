@@ -1,6 +1,6 @@
 %% Source of figures/harness-architecture.pdf (rules/04-figures-tables.md).
 %% Build: xelatex -output-directory=figures figures/src/harness-architecture.tex
-%% Drawn from OpenTrading 7319264: src/core/runtime.ts, agent.ts, tools/wrap.ts, providers.ts, session/store.ts.
+%% Drawn from OpenTrading v0.5.0a (ae7ec48): src/core/runtime.ts, agent.ts, tools/wrap.ts, providers.ts, session/store.ts.
 \documentclass[border=2pt]{standalone}
 \usepackage{fontspec}
 \IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
@@ -25,7 +25,7 @@
 \node[box, minimum width=31mm, below=4mm of loop.south] (sub) {Sub-agents\\and ultradesk};
 \node[box, minimum width=31mm, below=4mm of loop.south east, anchor=north east] (model) {Model layer\\(effort, retry)};
 \node[box, minimum width=66mm, below=4mm of prompt.south west, anchor=north west] (reg) {Tool registry: input check, permission gate,\\lock, time limit, output limit};
-\node[box, minimum width=31mm, below=4mm of model.south east, anchor=north east] (mem) {Memory\\(notebook)};
+\node[box, minimum width=31mm, below=4mm of model.south east, anchor=north east] (mem) {Memory};
 \node[box, minimum width=31mm, below=4mm of reg.south west, anchor=north west] (local) {Built-in tools\\(files, shell, web, charts)};
 \node[box, minimum width=31mm, below=4mm of reg.south east, anchor=north east] (mcp) {MCP client};
 \node[box, minimum width=31mm, below=4mm of mem.south east, anchor=north east] (store) {Local store: sessions,\\evidence, configuration};
@@ -55,7 +55,7 @@
   \node[group, fit=(tui)(eval)] (gi) {};
   \node[glabel] at ([xshift=2mm]gi.north west) {Interfaces};
   \node[group, fit=(loop)(store)(local)] (gc) {};
-  \node[glabel, anchor=north east] at ([xshift=-2mm]gc.south east) {Core of OpenTrading};
+  \node[glabel, anchor=north east] at ([xshift=-2mm]gc.south east) {OpenTrading harness};
 \end{scope}
 \node[anchor=west, align=left] at ([xshift=1.5mm]$(print.south)!0.5!(print.south |- loop.north)$) {message, events};
 \end{tikzpicture}

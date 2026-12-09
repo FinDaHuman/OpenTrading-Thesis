@@ -11,8 +11,9 @@ Chép mẫu từ `tests/sample/sample.tex`.
 - Chữ trong hình tối thiểu 8 pt sau khi co, Arial hoặc Times New Roman. Phân biệt được khi in đen trắng.
 - Biểu đồ số liệu: có script tạo lại từ dữ liệu đã commit, trục có tên và đơn vị, trục cột bắt đầu từ 0, có khoảng tin cậy khi so sánh.
 - Bảng: `tabularx` + `booktabs`, không kẻ dọc, số canh theo dấu thập phân (cột `S`), đơn vị ở tiêu đề cột.
-- `\fignote{Note: ... Source: ...}` dưới hình và bảng. Nguồn ghi theo Harvard: `Source: the group.`, `Source: OpenTrading version 0.5.1 \parencite{group2026opentrading}.`,
+- `\fignote{Note: ... Source: ...}` dưới hình và bảng. Nguồn ghi theo Harvard: `Source: the group.`, `Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.`,
   hoặc trích dẫn nếu lấy của người khác. **Không ghi mã commit, đường dẫn file trong bài**; truy vết ở [05-evidence.md](05-evidence.md), gắn bằng chú thích `%% Evidence: Exx.`
+  Ngoại lệ (nhóm chốt 08/12/2026, #77 R4): phụ lục code được ghi đường dẫn file của đoạn code trích, để người đọc tìm được trong repo ở tag đã ghi.
 - Code trong bài: tối đa 20 dòng, chỉ code của nhóm, `[float=htb]`; code dài để ở phụ lục.
 - Thuật toán: `algorithm` + `algpseudocode`, có `\Require`/`\Ensure`.
 - Công thức: giải thích mọi ký hiệu ngay sau công thức.
