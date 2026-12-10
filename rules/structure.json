@@ -1,13 +1,13 @@
 {
- "note": "Titles and order from Template_AIP491 (school). Parts IV.3 and IV.4 are customised, as the school allows. Checked by tools/check.py.",
+ "note": "Titles and order from Template_AIP491 (school), adjusted by the supervisor's review of 10/12/2026 (Parts I, III, VI, VII). Parts IV.3 and IV.4 are customised, as the school allows. Checked by tools/check.py.",
  "chapters": [
   [
    "Project Introduction",
    [
     "Overview",
     "Project Background",
-    "Project Objective",
     "Problem Statement",
+    "Project Objective",
     "Significance of the Project",
     "Project Scope \\& Limitations"
    ]
@@ -22,13 +22,9 @@
   [
    "Existing Systems/State of the Art",
    [
-    "Overview of the Field",
-    "Historical Context",
-    "Key Studies and Theories",
-    "Technological Advancements",
+    "Related Work on the Three Problems",
     "Comparison of Existing Systems",
-    "Gaps in the Literature/Technology",
-    "Justification for the Project"
+    "Justification of the Proposed Architecture"
    ]
   ],
   [

@@ -1,36 +1,32 @@
 %% Part III, school Report #3. Grading: 10% on-going, 5% defence. Budget: 5 pages.
+%% Three sections, as the supervisor asked on 10/12/2026: related work by problem, comparison, justification.
 \chapter{Existing Systems/State of the Art}\label{ch:existing}
 
-\section{Overview of the Field}\label{sec:field}
-This chapter places the project in its field and then reviews existing work along the three problems of \cref{sec:problem}.
-In AI applied to finance, work has moved from models adapted to financial text \parencite{li2023large} to agents that call tools and trade \parencite{ding2026large}.
+\section{Related Work on the Three Problems}\label{sec:studies}
+\label{sec:field}
+This chapter reviews existing work along the three problems of \cref{sec:problem} and then compares existing systems.
 An LLM agent plans, calls tools and reads their results in a loop \parencite{xi2025rise,wang2024survey}, and the harness is the program that gives the model these tools, its context and its rules \parencite{yang2024sweagent}.
-The project lies where the two meet: a harness for the financial research of Vietnamese retail investors.
-The sections below follow these problems and end with the gaps that remain (\cref{sec:gaps}).
-
-\section{Historical Context}\label{sec:history}
-Each problem has its own line of work.
-For figures, the first benchmarks of numerical reasoning over financial reports in 2021 found models far below experts \parencite{chen2021finqa,zhu2021tatqa}; prompting step by step improved arithmetic in 2022 \parencite{wei2022chain}, and in 2023 new methods let models hand calculations to a program or a tool \parencite{chen2023program,schick2023toolformer} and to interleave reasoning with tool calls \parencite{yao2023react}.
-For memory, MemGPT in 2023 let an agent manage its limited context as memory \parencite{packer2023memgpt}.
-In 2024, a benchmark found that two chat assistants with memory, ChatGPT and Coze, overwrote or failed to record information from earlier sessions \parencite{wu2025longmemeval}, and coding harnesses also keep memory across sessions \parencite{anthropicndmemory,openaindmemories}.
-For data and tools, research harnesses showed that the interface between model and tools changes how well an agent performs \parencite{yang2024sweagent}, and in November 2024 the Model Context Protocol gave tools a common way to reach any model whose harness implements an MCP client \parencite{anthropic2024introducing}.
-In finance, these lines met in agents with tools, memory and several roles from 2024 \parencite{zhang2024finagent,yu2024fincon,yang2024finrobot}.
-
-\section{Key Studies and Theories}\label{sec:studies}
 The review uses one theoretical frame, the ReAct pattern, in which a model alternates reasoning with actions such as tool calls and conditions its next step on their results \parencite{yao2023react}.
 In this report, an answer is called grounded when its claims come from the observations returned by actions rather than from the model's parameters, and the harness decides which observations exist and how the answer is checked against them.
-\Cref{tab:key-studies} gives the key studies for each problem, and each problem yields one lesson.
+\Cref{tab:key-studies} gives the key studies for each problem, and each problem yields one lesson for the design.
 
-For Problem~1, computation belongs in a program and figures in a tool.
+For Problem~1, the first benchmarks of numerical reasoning over financial reports in 2021 found models far below experts \parencite{chen2021finqa,zhu2021tatqa}; prompting step by step improved arithmetic in 2022 \parencite{wei2022chain}, and in 2023 new methods let models hand calculations to a program or a tool \parencite{chen2023program,schick2023toolformer} and interleave reasoning with tool calls \parencite{yao2023react}.
 Writing the computation as a program gained about \qty{12}{\percent} on average over chain of thought \parencite{chen2023program}, and accuracy on addition depends even on how digits are split into tokens \parencite{singh2024tokenization}.
 A data tool lets a model fetch figures that it would otherwise recall wrongly \parencite{kang2023deficiency}, yet retrieval alone still left most questions on company filings unanswered or wrong \parencite{islam2023financebench}.
+Tool calling lets a model ask the program to run a function and read its result \parencite{qin2024tool}; it gives the model data and computation, but nothing in it checks that the final answer uses them.
+The lesson is that computation belongs in a program and figures in a tool, and that the answer still has to be checked against them.
 
-For Problem~2, memory that the model must search fails when information spans sessions or changes.
-ChatGPT and Coze, two assistants with memory, answered only \qtyrange{25}{71}{\percent} of questions correctly even in a setting ten times shorter than the benchmark \parencite{wu2025longmemeval}.
+For Problem~2, MemGPT let an agent manage its limited context as memory \parencite{packer2023memgpt}, and coding harnesses now keep memory across sessions \parencite{anthropicndmemory,openaindmemories}.
+Memory that the model must search fails when information spans sessions or changes: ChatGPT and Coze, two assistants with memory, overwrote or failed to record information from earlier sessions and answered only \qtyrange{25}{71}{\percent} of questions correctly even in a setting ten times shorter than the benchmark \parencite{wu2025longmemeval}.
 Over long histories, no memory method answered more than \qty{28}{\percent} of multi-hop questions whose stored facts had been replaced \parencite{hu2025memoryagentbench}.
-When the agent writes its own memory, text planted in a web page or a tool result can also become a rule \parencite{greshake2023injection}.
+Models also use the middle of a long context poorly \parencite{liu2024lost}, so a rule given early in a long conversation is easily missed, and one given in an earlier session is not in the context at all.
+When the agent writes its own memory, text planted in a web page or a tool result can also become a rule \parencite{greshake2023injection}, so the lesson is that the investor's rules should reach the model from a store that the agent cannot write.
 
-For Problem~3, Vietnamese firms report under Vietnamese Accounting Standards, which only partly converge with IFRS \parencite{nguyen2025finstat2sql}, and among the studies reviewed only this one works on such statements, so the evidence on data comes from the documentation of the sources themselves (\cref{tab:systems}).
+For Problem~3, research harnesses showed that the interface between model and tools changes how well an agent performs \parencite{yang2024sweagent}, and agent harnesses have become open platforms with agent loops and several agents \parencite{wang2025openhands}.
+In November 2024 the Model Context Protocol gave tools a common way to reach any model whose harness implements an MCP client \parencite{anthropic2024introducing}; its specification defines how a program offers tools and data \parencite{modelcontextprotocol2025specification} but prescribes no units or provenance for a result, and tool descriptions can carry hidden instructions \parencite{hou2026model}.
+Vietnamese firms report under Vietnamese Accounting Standards, which only partly converge with IFRS \parencite{nguyen2025finstat2sql}, and among the studies reviewed only this one works on such statements, so the evidence on data comes from the documentation of the sources themselves (\cref{tab:systems}).
+In finance, these lines of work met from 2024 in agents with tools, memory and several roles \parencite{zhang2024finagent,yu2024fincon,yang2024finrobot}, which \cref{sec:comparison} compares with general-purpose harnesses.
+The lesson is that one server should state for every result whether data is available, where it comes from and in which units.
 
 \begin{table}[H]
   \centering
@@ -56,18 +52,12 @@ For Problem~3, Vietnamese firms report under Vietnamese Accounting Standards, wh
   \fignote{Source: the cited studies.}
 \end{table}
 
-\section{Technological Advancements}\label{sec:advances}
-Three technologies address part of these problems, and each leaves part open.
-Tool calling lets a model ask the program to run a function and read its result \parencite{qin2024tool}; it gives the model data and computation, but nothing in it checks that the final answer uses them (Problem~1).
-Agent harnesses have become open platforms with agent loops and several agents \parencite{wang2025openhands}, but models use the middle of a long context poorly \parencite{liu2024lost}, so a rule given early in a long conversation is easily missed, and one given in an earlier session is not in the context at all (Problem~2).
-MCP defines how a program offers tools and data to a model through any harness that implements an MCP client \parencite{modelcontextprotocol2025specification}; it does not prescribe units or provenance for a result (Problem~3), and tool descriptions can carry hidden instructions \parencite{hou2026model}.
-
 \section{Comparison of Existing Systems}\label{sec:comparison}
-\Cref{tab:systems} compares four kinds of systems.
-Coding and general-purpose harnesses run an agent loop with tools and read instruction files written by the user, but have no market data built in and no documented check of figures; research harnesses for software tasks study the same loop on code.
+\Cref{tab:systems} compares four kinds of systems on the three problems, one column for each.
+Coding and general-purpose harnesses, namely Claude Code, Codex CLI, Cursor, OpenCode and DeepSeek Harness, run an agent loop with tools and read instruction files written by the user, but have no market data built in and no documented check of figures; research harnesses for software tasks study the same loop on code.
 Language models and agents for finance work on financial data, but the models call no tools when they answer and the trading agents aim at returns in back-tests.
-Vietnamese market-data libraries supply the data but are not agents, and each covers only part of it.
-Each of the last three columns of the table corresponds to one problem of \cref{sec:problem}.
+Vietnamese market-data libraries and interfaces, such as vnstock, SSI FastConnect and DNSE OpenAPI, supply the data but are not agents, and each covers only part of it.
+Read by column, the table therefore shows the gaps stated with each problem in \cref{sec:problem}: no documented check of figures, no memory for an investor that the agent cannot write, and no single interface to Vietnamese data.
 
 %% Evidence: E67.
 \begin{table}[tp]
@@ -91,20 +81,10 @@ Each of the last three columns of the table corresponds to one problem of \cref{
   \fignote{Note: each commercial product is cited by its company. Source: the cited works and official pages; the group for OpenTrading.}
 \end{table}
 
-\section{Gaps in the Literature/Technology}\label{sec:gaps}
-Read by column, \cref{tab:systems} gives three gaps, and the evaluation of harnesses gives a fourth.
-\begin{enumerate}
-  \item Figures: among the systems reviewed, none documents a check of whether the figures of a final answer came from tool results; financial agents aim at trading returns instead.
-  \item Memory: harness memory holds instruction files that the user writes for code, or notes written by the agent, and financial agents write their own memory for trading.
-  None documents a memory that the agent cannot write and whose entries are designed for an investor's research, such as constraints, theses, lessons and decisions.
-  \item Vietnamese data: only one of the studies reviewed works on Vietnamese financial statements \parencite{nguyen2025finstat2sql}, and the data sources differ in access rules and units.
-  \item Evaluation: benchmarks of agents usually compare models rather than harnesses \parencite{liu2024agentbench} and rarely report cost \parencite{kapoor2024agents}, which the third objective addresses (\cref{sec:objective}).
-\end{enumerate}
-
-\section{Justification for the Project}\label{sec:justification}
-The project addresses the first three gaps with parts of OpenTrading that a general-purpose harness does not have, and the fourth with its benchmark; \cref{sec:algorithm} separates these parts from the standard ones.
+\section{Justification of the Proposed Architecture}\label{sec:justification}
+The project addresses these three gaps with parts of OpenTrading that a general-purpose harness does not have, and the gap in evaluation with its benchmark; \cref{sec:algorithm} separates these parts from the standard ones.
 For the first gap, the harness instructs the model to run arithmetic as programs and compares the figures of an answer with the numbers in tool results (\cref{sec:figure-tracing}).
 For the second, it keeps the investor's entries in a memory that only the user can change and sends the current constraints with every request (\cref{sec:memory}).
 For the third, one data server collects the sources behind one envelope that states availability and provenance (\cref{sec:data,sec:tool-exposure}).
-For the fourth, the benchmark compares three harnesses with the same model and data and reports token use, which drives the cost of model calls (\cref{sec:speed-cost}).
+For the gap in evaluation, the benchmark compares three harnesses with the same model and data and reports token use, which drives the cost of model calls (\cref{sec:speed-cost}).
 A prompt can ask for cited figures but cannot check them, so part of these rules is moved into code.
