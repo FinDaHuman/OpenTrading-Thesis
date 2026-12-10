@@ -37,6 +37,9 @@ jobs:
       - run: python tools/thesis.py test
         env:
           PYTHONUTF8: "1"
+      - name: Build the slides (slides/README.md)
+        working-directory: slides
+        run: latexmk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -47,4 +50,6 @@ jobs:
             build/main.log
             build/admin/*.pdf
             build/admin/*.xlsx
+            build/slides/slides.pdf
+            build/slides/slides-notes.pdf
           retention-days: 30
