@@ -8,6 +8,8 @@
 \usepackage{appendixnumberbeamer}
 \usepackage[backend=biber,style=fptharvard,uniquename=false,uniquelist=false,maxcitenames=2]{biblatex}
 \addbibresource{references.bib}
+% citation with its own wording, linked to the entry: \citelinked[text]{key}
+\DeclareCiteCommand{\citelinked}{}{\printtext[bibhyperref]{\thefield{postnote}}}{}{}
 \renewcommand*{\bibfont}{\fontsize{7.5}{9.5}\selectfont\raggedright}
 % links land on the whole page (Fit), not on a point inside it: the slides are shown one page per screen
 \hypersetup{pdfview=Fit,pdfstartview=Fit}
