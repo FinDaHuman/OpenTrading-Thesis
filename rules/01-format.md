@@ -2,7 +2,7 @@
 
 ## Nguyên tắc (nhóm chốt 25/11/2026)
 
-- **Trường** (`Template_AIP491_CP_StudentsGuide`) quyết định **cấu trúc**: bìa 1, tên và thứ tự phần I đến IX, cách đánh số `I.` / `1.` / `1.1`, mỗi phần sang trang mới, phần đầu sách.
+- **Trường** (`Template_AIP491_CP_StudentsGuide`) quyết định **cấu trúc**: bìa 1, tên và thứ tự phần I đến IX, cách đánh số `I.` / `1.` / `1.1`, mỗi phần sang trang mới, phần đầu sách. Ngoại lệ từ 10/12/2026: tên và thứ tự mục của Phần I, III, VI, VII theo review của GVHD (xem `structure.json`).
 - **Giáo viên** (`CS-Thesis_Template`, "Style Guidelines") quyết định **kiểu chữ và trình bày**: font, cỡ, khoảng cách, header, footer, mục lục, danh sách, caption, code, và Harvard.
 - Khổ giấy **A4**. Ngôn ngữ **tiếng Anh, chính tả Anh (en-GB)**.
 

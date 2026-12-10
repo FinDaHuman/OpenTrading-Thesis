@@ -10,7 +10,7 @@ T = trường (AIP491), G = giáo viên (CS-Thesis Template, Harvard guide, file
 | 4 | Abstract | G | `frontmatter/abstract.tex` | duyệt PR |
 | 5 | Table of Contents | T, G | `\TableOfContents` | replica |
 | 6 | Acknowledgement; Definition and Acronyms; List of tables; List of figures | T | `frontmatter/` | duyệt PR |
-| 7 | Phần I đến VII đúng tên, đúng thứ tự mục | T | `chapters/` | `structure.json` |
+| 7 | Phần I đến VII đúng tên, đúng thứ tự mục (Phần I, III, VI, VII theo review GVHD 10/12/2026) | T, GVHD | `chapters/` | `structure.json` |
 | 8 | Introduction, Problem Description | G | I, I.4 | |
 | 9 | Review of Literature for Solution | G | III | |
 | 10 | Solutions: Algorithm, Validation | G | IV.3, IV.4, V | |
