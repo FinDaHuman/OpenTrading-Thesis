@@ -48,7 +48,7 @@ Vietnamese market data is spread over several platforms with their own access ru
 The vnstock library reaches several providers through separate modules, and free users may use only some of them \parencite{vnstockndarchitecture}; broker interfaces such as SSI FastConnect and DNSE OpenAPI require registration and keys \parencite{ssindfastconnect,dnsendopenapi}, and Vietstock grants access to its data interface on request \parencite{vietstockndatafeed}.
 Units differ even within one library: price bars are given in thousands of đồng and quotes in đồng \parencite{vnstockndtrading}.
 An agent that reads these sources directly may mix units, and one that cannot tell a failed source from an empty result may report missing data as fact; the group met such a failure when a library it used was switched off (\cref{sec:risk}).
-Research on Vietnamese financial statements is scarce (\cref{sec:studies}), and no system reviewed offers these sources to an agent through one interface (\cref{sec:comparison}).
+The review found only one study on Vietnamese financial statements (\cref{sec:studies}), and no system reviewed offers these sources to an agent through one interface (\cref{sec:comparison}).
 
 All three problems can be reduced in the system around the model, without changing the model itself.
 The project therefore tests the hypothesis that, with the same model and the same data tools, a harness which takes figures from tools, computes by program and keeps the investor's rules in user-controlled memory gives more reliable financial answers than a general-purpose harness.
