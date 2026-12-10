@@ -37,12 +37,12 @@ The data is therefore cleaned inside the server by four rules before the model r
 The project does not train a model, so its algorithms are the rules of the harness.
 Many of these rules are standard in agent harnesses; others were adapted or designed for financial research.
 \Cref{tab:standard-vs-finance} separates the two, names the origin of each idea and links each part to the problem it addresses.
-The standard parts are summarised first; the parts adapted or designed for financial research, where the project's own work lies, are described in detail afterwards.
+The standard parts are summarised first; the parts adapted or designed for financial research, where the project's own work lies, are then described problem by problem: wrong figures, memory for the investor and scattered Vietnamese data.
 
-The table also separates two kinds of evidence from the start.
+Two kinds of evidence are kept apart from the start.
 Every part has automated tests with a simulated model, which show that its code behaves as designed (\cref{sec:testing}).
-The benchmark of \cref{sec:validation} ran OpenTrading in a fixed setup, so its last column states whether each part was on in those runs.
-Only memory was measured by tasks designed for it; the parts that were on but not isolated, such as the grounding rules and figure tracing, share in the overall result without a measured effect of their own, and the parts that were off or unused were not measured at all.
+The benchmark of \cref{sec:validation} measured only part of this: memory was measured by tasks designed for it, while the grounding rules, the arithmetic shell, which all three harnesses shared, the stop gate, figure tracing, the check of tool inputs and the envelope were on but had no measured effect of their own.
+Tool search, the permission gate, sub-agents, Ultradesk and skills were off or unused in the benchmark, so only their tests speak for them.
 %% Evidence: E23, E24, E32, E65, E75, E87, E88.
 
 \label{sec:agent-loop}
@@ -65,28 +65,28 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
 \begin{table}[H]
   \centering
   \caption{Standard parts of an agent harness and the parts adapted or designed for financial research}\label{tab:standard-vs-finance}
-  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} L >{\raggedright\arraybackslash}p{0.085\textwidth} >{\raggedright\arraybackslash}p{0.125\textwidth}@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} L >{\raggedright\arraybackslash}p{0.09\textwidth}@{}}
     \toprule
-    {Part} & {Origin of the idea} & {What OpenTrading adds for financial research} & {Problem} & {In the benchmark}\\
+    {Part} & {Origin of the idea} & {What OpenTrading adds for financial research} & {Problem}\\
     \midrule
-    \multicolumn{5}{@{}l}{\textit{Standard parts}}\\
-    Agent loop and failure limits & ReAct \parencite{yao2023react}; loop library \parencite{vercelndloop}; \textcite{qin2024toolllm} & -- & -- & on\\
-    Tool search & \textcite{qin2024toolllm} & Vietnamese market phrases matched to the English terms of tool descriptions & 3 & off\\
-    Validation of tool inputs & MCP input schemas \parencite{modelcontextprotocol2025specification} & A rejected input is reported as not being evidence that data is missing & 3 & on\\
-    Permission gate & \textcite{anthropicndmodes,anthropic2026auto} & No built-in tool places orders; the reviewing model blocks orders and transfers of money & -- & off (bypass)\\
-    Sub-agents and Ultradesk & \textcite{anthropic2025multiagent,xiao2024tradingagents} & Four fixed workflows for screening, fact checks, a bull-and-bear debate and sector reviews & -- & not used\\
+    \multicolumn{4}{@{}l}{\textit{Standard parts}}\\
+    Agent loop and failure limits & ReAct \parencite{yao2023react}; loop library \parencite{vercelndloop}; \textcite{qin2024toolllm} & -- & --\\
+    Tool search & \textcite{qin2024toolllm} & Vietnamese market phrases matched to the English terms of tool descriptions & 3\\
+    Validation of tool inputs & MCP input schemas \parencite{modelcontextprotocol2025specification} & A rejected input is reported as not being evidence that data is missing & 3\\
+    Permission gate & \textcite{anthropicndmodes,anthropic2026auto} & No built-in tool places orders; the reviewing model blocks orders and transfers of money & --\\
+    Sub-agents and Ultradesk & \textcite{anthropic2025multiagent,xiao2024tradingagents} & Four fixed workflows for screening, fact checks, a bull-and-bear debate and sector reviews & --\\
     \midrule
-    \multicolumn{5}{@{}l}{\textit{Parts adapted or designed for financial research}}\\
-    Grounding rules & \textcite{kang2023deficiency} & Every figure on prices, statements and the economy must come from a tool result; views on the future only as scenarios & 1 & on, not isolated\\
-    Calculation by program & \textcite{gao2023pal,chen2023program} & Arithmetic-only commands run in the shell without approval; their numbers are looked up in the data read & 1 & shared by all harnesses\\
-    Stop gate & Designed by the group, after \textcite{anthropic2025harnesses} & A case for answers that give untraced figures as fetched data when no tool ran & 1 & on, never acted\\
-    Figure tracing & Designed by the group & Figures of an answer compared with the numbers read, across the scales of per cent, thousands, millions and billions & 1 & on, not recorded\\
-    Investor memory & Instruction files of Claude Code \parencite{anthropicndmemory} & Five kinds of entry written only by the user; constraints sent to every agent in every turn, presentation styles, theses and lessons to the main agent only, decisions to no agent & 2 & measured, constraints only\\
-    Envelope of the data server & MCP \parencite{modelcontextprotocol2025specification} & Availability, source and time in every result of the 175 tools; units where they have been checked & 3 & on (replies replayed)\\
-    Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3 & off\\
+    \multicolumn{4}{@{}l}{\textit{Parts adapted or designed for financial research}}\\
+    Grounding rules & \textcite{kang2023deficiency} & Every figure on prices, statements and the economy must come from a tool result; views on the future only as scenarios & 1\\
+    Calculation by program & \textcite{gao2023pal,chen2023program} & Arithmetic-only commands run in the shell without approval; their numbers are looked up in the data read & 1\\
+    Stop gate & Designed by the group, after \textcite{anthropic2025harnesses} & A case for answers that give untraced figures as fetched data when no tool ran & 1\\
+    Figure tracing & Designed by the group & Figures of an answer compared with the numbers read, across the scales of per cent, thousands, millions and billions & 1\\
+    Investor memory & Instruction files of Claude Code \parencite{anthropicndmemory} & Five kinds of entry written only by the user; constraints sent to every agent in every turn, presentation styles, theses and lessons to the main agent only, decisions to no agent & 2\\
+    Envelope of the data server & MCP \parencite{modelcontextprotocol2025specification} & Availability, source and time in every result of the 175 tools; units where they have been checked & 3\\
+    Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: problems 1 to 3 are wrong figures, investor memory and scattered Vietnamese data; last column: whether the part was on in the benchmark runs (\cref{sec:bench-design}). Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+  \fignote{Note: problems 1 to 3 are wrong figures, investor memory and scattered Vietnamese data. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 %% Evidence: E12, E23--E29, E44.
 
@@ -127,7 +127,9 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
 \end{algorithm}
 
 \label{sec:grounding-rules}
-The parts specific to finance start with the system prompt, which sets the grounding rules in a fixed order of priority.
+\textbf{Problem~1: wrong figures.}
+Four parts address wrong figures: the grounding rules of the system prompt, calculation by program, the stop gate and figure tracing.
+The system prompt sets the grounding rules in a fixed order of priority.
 The core rules come first, then the working rules of the system, then the user's request in the current turn, and then the default presentation, the investor profile, the active skill and memory.
 A request typed in the current turn therefore takes precedence for that turn over the presentation styles, theses and lessons in memory, which stay unchanged in the store.
 Constraints are the exception: they apply even when the user asks to ignore memory, and the model is told to name a constraint that a request would break and to offer another option.
@@ -192,7 +194,8 @@ Tracing cannot show that a figure is correct, since a figure may match by chance
 %% Evidence: E27.
 
 \label{sec:memory}
-Investor memory addresses problem~2.
+\textbf{Problem~2: memory for the investor.}
+Investor memory addresses this problem.
 An investor sets rules, such as not trading on margin, forms views on companies, draws lessons and records decisions (\cref{tab:memory-kinds}), and expects them to persist across sessions, while a model starts each session with a fresh context \parencite{anthropicndmemory}.
 Memory systems in the literature let the agent write its own memory, from paged tiers \parencite{packer2023memgpt} to stored reflections \parencite{park2023generative,shinn2023reflexion} and self-linked notes \parencite{xu2025amem}, surveys separate working from long-term memory \parencite{sumers2024cognitive,zhang2025survey}, and financial agents write their own memory for trading \parencite{yu2023finmem}.
 OpenTrading makes the opposite choice: only the user can save a memory entry, and the model can at most propose one through a suggestion card that opens the memory form (\cref{sec:memory-flow}).
@@ -253,11 +256,19 @@ Each save is checked against the version of the entry that the form loaded, so a
 Deletion is logical: the content of the entry is erased, its identifier is kept, and it is no longer sent to the model.
 %% Evidence: E49.
 
+\label{sec:envelope}
+\textbf{Problem~3: scattered Vietnamese data.}
+The harness does not reach each provider itself: it reads all of them through the group's data server, which cleans the data by the rules of \cref{sec:data} and returns every result in one envelope, built by the code of \cref{lst:envelope} in \cref{sec:app-code}.
+The envelope states whether the data is available, its source and its time and, for the tools whose units have been checked, the units of prices.
+When data is missing, it gives the reason and whether a retry may help.
+The model can therefore choose its next step instead of stopping or guessing, and the final answer can cite where each number came from.
+MCP itself defines how tools are listed and called but not what a result must state \parencite{modelcontextprotocol2025specification}, so this envelope is the group's addition on top of the protocol.
+%% Evidence: E12, E64; mcp de956f8 schemas.py (Listing 1).
+
 \section{Model Configuration and Validation}\label{sec:validation}
 The project does not train a model, so validation asks whether the harness, not the model, improves the answers.
 For a financial assistant two qualities matter most: the answer must be correct, both in its calculation and in its conclusion, and it must arrive quickly.
 These two criteria shaped the benchmark with which OpenTrading was compared with two general-purpose harnesses, OpenCode and DeepSeek Harness \parencite{group2026opentradingbenchmark}; its tasks, design and scoring are described below.
-
 \label{sec:bench-tasks}
 The benchmark holds 300 tasks, questions in Vietnamese based on common tasks of financial analysis, each with a required answer format.
 They fall into the five groups of \cref{tab:taskset}, so that the result does not depend on one kind of question.
