@@ -16,4 +16,5 @@
 | [structure.json](structure.json) | Tên phần và mục bắt buộc | `check.py` |
 
 Khi luật và template gốc mâu thuẫn, template gốc đúng; sửa luật bằng PR riêng.
+Ngoại lệ (GVHD, review 10/12/2026): cấu trúc Phần I, III, VI, VII theo yêu cầu của GVHD, vì mẫu AIP491 cũ đã lỗi thời sau buổi review với Khoa. `structure.json` được sửa cùng PR viết lại phần đó, để CI luôn xanh.
 Không đổi `tex/`, `rules/`, `tools/` trong PR viết nội dung.
