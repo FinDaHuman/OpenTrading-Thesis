@@ -47,7 +47,6 @@ Each task was run only once, so the test does not cover variation between runs (
 On compute, lookup and robustness tasks the three harnesses were within three tasks of each other, so plain calculation and retrieval did not separate them.
 The difference came mostly from memory: OpenTrading answered 58 of the 59 memory tasks correctly, against 50 for DeepSeek Harness and 30 for OpenCode.
 On the investor tasks all three were near one half, for reasons that the analysis of errors at the end of this section gives.
-The rest of this section therefore looks first at the memory tasks and then at the cost, the reliability and the errors.
 
 \Cref{tab:memory-kinds-results} shows when memory in the harness matters.
 When the user's rules were given in the same session, or the user returned to the session in which a portfolio had been given, the three harnesses scored within one task of each other, because the rules were still in a conversation that each of them could read.
@@ -177,7 +176,7 @@ OpenTrading failed 21 tasks, DeepSeek Harness 34 and OpenCode 55, and the failur
 Seventeen of OpenTrading's 21 failures were investor tasks, which test a judgement about the future rather than the use of data.
 These tasks assume a purchase at the close of 30 October 2026 and are scored with the closing prices of 23 November 2026, about three weeks later (\cref{sec:bench-tasks}), and in this period always answering \enquote{sell} was right on 11 of the 16 buy, hold or sell calls.
 OpenTrading was right on 7 of these calls, OpenCode on 10 and DeepSeek Harness on 8, so all three were below that simple baseline in this falling market.
-OpenTrading's nine wrong calls went in both directions, four buys and two holds on shares that fell and three sells on shares that rose, so with only nine wrong calls they show no clear lean towards buying or selling, and the investor group is a signal about one short period rather than about investment skill.
+OpenTrading's nine wrong calls went in both directions, four buys and two holds on shares that fell and three sells on shares that rose, so they show no clear lean towards buying or selling, and the investor group is a signal about one short period rather than about investment skill.
 %% Evidence: E18, E20, E39, E46.
 
 OpenTrading's four other failures were a wrong company named with correct figures, a screening that dropped a company with a negative price-to-earnings ratio, a change reported as $-0.61$ instead of $+0.61$, and one memory task without an answer.
@@ -209,7 +208,7 @@ This section explains where the difference between the harnesses comes from and 
 \label{sec:harness-difference}
 On the compute, lookup and robustness groups, 205 of the 300 tasks, the harness made little difference when every harness had the same data tools.
 The difference came mostly from the memory group, whose tasks depend on what the user said earlier in the conversation or in an earlier session, which a model cannot recover from the data; its size also reflects the asymmetric setup of these tasks (\cref{sec:results}).
-The investor group shows the opposite limit: a harness can help an answer rest on real data, but it cannot give the model foresight (\cref{sec:error-analysis}).
+The investor group suggests the opposite limit: real data in the answer did not give the model foresight (\cref{sec:error-analysis}).
 %% Evidence: E65, E72.
 
 \label{sec:related-results}
@@ -258,7 +257,7 @@ Seven limits apply to these results:
   \item every task ran once in each harness, so the results do not show how stable the answers are across runs;
   \item only one model, DeepSeek V4.1 Flash, was used;
   \item the tasks, the correct answers and the grading rules were written by the group that built OpenTrading;
-  \item the setup of the memory tasks, where most of the difference lies, suits OpenTrading's memory: its rules were saved in the memory store, while the other two harnesses had to recover them from earlier sessions and were not given the rules in the instruction files that they can read, such as AGENTS.md (\cref{tab:systems});
+  \item the setup of the memory tasks, where most of the difference lies, suits OpenTrading's memory (\cref{sec:results});
   \item trials that failed for infrastructure reasons were run again and unreadable judge replies were judged again after the results had been seen, although the same rule was applied to every harness;
   \item the investor tasks cover one falling market over three weeks, so they are a signal about this period, not about investment skill;
   \item the judge was checked only on clearly correct and clearly wrong answers.
