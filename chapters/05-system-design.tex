@@ -2,7 +2,7 @@
 \chapter{System Design and Implementation}\label{ch:design}
 
 \section{AI Model Integration}\label{sec:integration}
-This section describes the architecture of the harness, its model layer, its connection to the data server, its skills and its interface.
+This section describes the architecture of the harness, the request that it sends to the model, its connection to the data server and its skills; the interface that the user sees is shown at the end of \cref{sec:dataflow}.
 \label{sec:architecture}
 \Cref{fig:architecture} shows the parts of the harness and the programs it talks to.
 Three interfaces, the terminal, a one-shot command and the evaluation runner, send a message to the agent loop and read the same stream of events from it, so the terminal and the benchmark run the same loop.
@@ -20,6 +20,10 @@ The MCP client connects to opentrading-mcp and to any other MCP server, the memo
 The provider's interface only receives text and returns text and requests to call tools, so everything that the model sees in a request is put there by the harness.
 \Cref{tab:request} lists what one request contains, in the order in which it is sent.
 The system part comes first and changes least, so that the provider can reuse the cached prefix of earlier requests; prompt assembly builds only this part, and the agent loop adds the conversation.
+\label{sec:model-layer}
+The model layer then sends the request, and it is not tied to one model: it reads each model's context size and abilities from a public catalogue \parencite{modelsdevndcatalogue} and connects to 14 providers through their own packages or to any interface compatible with that of OpenAI.
+It handles a failed request by its cause: it reports an exhausted quota or a wrong key at once, and it retries a rate limit or a network error.
+%% Evidence: E30.
 
 \begin{table}[H]
   \centering
@@ -40,18 +44,8 @@ The system part comes first and changes least, so that the provider can reuse th
 \end{table}
 %% Evidence: E82.
 
-The model can call built-in tools and the tools of MCP servers, which are registered in the same form, and the permission gate decides on each call.
-The results of MCP tools are kept in full in a file during a session, so a figure can still be traced after old results have been removed from the conversation.
-A result that contains numbers is also given an identifier, so that a chart is drawn from the stored numbers rather than from numbers copied by the model.
-%% Evidence: E10, E34.
-
-\label{sec:model-layer}
-The harness is not tied to one model.
-It reads each model's context size and abilities from a public catalogue \parencite{modelsdevndcatalogue} and connects to 14 providers through their own packages or to any interface compatible with that of OpenAI.
-It handles a failed request by its cause: it reports an exhausted quota or a wrong key at once, and it retries a rate limit or a network error.
-%% Evidence: E30.
-
 \label{sec:tool-exposure}
+The model can call built-in tools and the tools of MCP servers, which are registered in the same form, and the permission gate decides on each call.
 OpenTrading reads market data through MCP, whose specification defines how tools are listed and called \parencite{modelcontextprotocol2025specification}.
 Its MCP client connects to the group's data server, which offers 175 distinct tools and 6 prepared analysis workflows \parencite{group2026opentradingmcp}.
 The model sees these tools next to its own, prefixed with the server's name and deferred as in \cref{sec:tool-search}.
@@ -59,10 +53,11 @@ The model sees these tools next to its own, prefixed with the server's name and 
 Each tool of the data server declares whether it only reads data or also writes, and the permission gate usually lets reading tools run without asking.
 A permanent permission is tied to the exact server, so a tool of the same name on another server needs the user's approval again.
 
-The server returns its results in one envelope, as the second objective requires (\cref{sec:objective}); \cref{lst:envelope} in \cref{sec:app-code} gives the code that builds it.
-The envelope states whether the data is available, its source and its time and, for the tools whose units have been checked, the units of prices.
-When data is missing, it gives the reason and whether a retry may help.
-OpenTrading relies on this envelope: the model can choose its next step instead of stopping or guessing, and the final answer can cite where each number came from.
+Every result of the data server arrives in the envelope of \cref{sec:envelope}, and the harness keeps it whole.
+The results of MCP tools are stored in full in a file during a session, so a figure can still be traced after old results have been removed from the conversation.
+A result that contains numbers is also given an identifier, so that a chart is drawn from the stored numbers rather than from numbers copied by the model.
+When data is missing, the model therefore receives the reason as the server gave it, not an empty result.
+%% Evidence: E10, E34.
 
 \label{sec:skills}
 Knowledge of the Vietnamese market is kept in 43 skills and 17 specialist agents, outside the fixed part of the prompt; a skill enters the prompt only when it is loaded.
@@ -74,29 +69,8 @@ A skill whose data tools are missing is hidden, and Vietnamese phrases kept with
 A specialist agent, for example for valuation, technical analysis or one side of a bull-and-bear debate, is a sub-agent with its own instructions; most of them have only tools that read data.
 The valuation agent, for instance, must compute both a simple discounted cash flow (DCF) and a comparison with peers, and must test how far the value moves with its main assumption.
 
-\label{sec:interface}
-The user works in a Vietnamese terminal user interface (TUI).
-Besides the answer, it shows information that does not depend on the model: the permission mode, the share of the context in use, the running tools and sub-agents, and the data tools whose source failed.
-Charts are drawn in the terminal from labelled results, so the harness reads the numbers itself and the model receives only a short summary.
-\Cref{fig:tui} shows two parts of the screen during a real question about a share price.
-%% Evidence: E33.
-
-\begin{figure}[H]
-  \centering
-  \begin{subfigure}{\textwidth}
-    \includegraphics[width=\textwidth]{tui-call}
-    \caption{}
-  \end{subfigure}
-  \begin{subfigure}{\textwidth}
-    \includegraphics[width=\textwidth]{tui-status}
-    \caption{}
-  \end{subfigure}
-  \caption[Parts of the terminal interface]{Parts of the terminal interface: (a) a call to the data server with the label and units of its result, and the source line of the answer; (b) the input line, the permission mode, the model with its effort, and the connected data server}\label{fig:tui}
-  \fignote{Note: o, h, l and c are the open, high, low and close (OHLC) prices of a bar; the question was \enquote{Phân tích giá cổ phiếu FPT gần đây} (analyse the recent price of FPT shares). Source: screenshots of OpenTrading \parencite{group2026opentrading}.}
-\end{figure}
-
 \section{Data Flow and Processing}\label{sec:dataflow}
-This section follows a question through the harness, then the paths by which memory is written and read, and the data behind a call to the data server.
+This section follows a question through the harness, then the paths by which memory is written and read, the data behind a call to the data server, and what the user sees in the terminal.
 \label{sec:question-flow}
 \Cref{fig:question-flow} follows one message through the harness.
 The user's profile and constraints are read first (step 2).
@@ -142,8 +116,29 @@ Before each turn, memory blocks of earlier turns are checked against the store a
 \label{sec:mcp-lifecycle}
 When OpenTrading calls a data tool, the server first checks the caller's access and limits.
 It reuses a recent answer to the same question where the market allows, and otherwise asks the provider; after repeated failures of a provider it stops calling it for a while.
-The result is cleaned by the rules of \cref{sec:data} and returned in the envelope of \cref{sec:tool-exposure}.
+The result is cleaned by the rules of \cref{sec:data} and returned in the envelope of \cref{sec:envelope}.
 For OpenTrading this means that a failed source returns a clear reason quickly (step 7 of \cref{fig:question-flow}).
+
+\label{sec:interface}
+The user follows this flow in a Vietnamese terminal user interface (TUI).
+Besides the answer, it shows information that does not depend on the model: the permission mode, the share of the context in use, the running tools and sub-agents, and the data tools whose source failed.
+Charts are drawn in the terminal from labelled results, so the harness reads the numbers itself and the model receives only a short summary.
+\Cref{fig:tui} shows two parts of the screen during a real question about a share price.
+%% Evidence: E33.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{\textwidth}
+    \includegraphics[width=\textwidth]{tui-call}
+    \caption{}
+  \end{subfigure}
+  \begin{subfigure}{\textwidth}
+    \includegraphics[width=\textwidth]{tui-status}
+    \caption{}
+  \end{subfigure}
+  \caption[Parts of the terminal interface]{Parts of the terminal interface: (a) a call to the data server with the label and units of its result, and the source line of the answer; (b) the input line, the permission mode, the model with its effort, and the connected data server}\label{fig:tui}
+  \fignote{Note: o, h, l and c are the open, high, low and close (OHLC) prices of a bar; the question was \enquote{Phân tích giá cổ phiếu FPT gần đây} (analyse the recent price of FPT shares). Source: screenshots of OpenTrading \parencite{group2026opentrading}.}
+\end{figure}
 
 \section{Deployment Strategy}\label{sec:deployment}
 This section covers the release of the harness and the deployment of the data server.
