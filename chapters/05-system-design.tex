@@ -2,8 +2,7 @@
 \chapter{System Design and Implementation}\label{ch:design}
 
 \section{AI Model Integration}\label{sec:integration}
-This section describes the architecture of the harness, its model layer, its connection to the data server, its skills and its interface.
-
+This section describes the architecture of the harness, the request that it sends to the model, its connection to the data server and its skills; the interface that the user sees is shown at the end of \cref{sec:dataflow}.
 \label{sec:architecture}
 \Cref{fig:architecture} shows the parts of the harness and the programs it talks to.
 Three interfaces, the terminal, a one-shot command and the evaluation runner, send a message to the agent loop and read the same stream of events from it, so the terminal and the benchmark run the same loop.
@@ -21,6 +20,10 @@ The MCP client connects to opentrading-mcp and to any other MCP server, the memo
 The provider's interface only receives text and returns text and requests to call tools, so everything that the model sees in a request is put there by the harness.
 \Cref{tab:request} lists what one request contains, in the order in which it is sent.
 The system part comes first and changes least, so that the provider can reuse the cached prefix of earlier requests; prompt assembly builds only this part, and the agent loop adds the conversation.
+\label{sec:model-layer}
+The model layer then sends the request, and it is not tied to one model: it reads each model's context size and abilities from a public catalogue \parencite{modelsdevndcatalogue} and connects to 14 providers through their own packages or to any interface compatible with that of OpenAI.
+It handles a failed request by its cause: it reports an exhausted quota or a wrong key at once, and it retries a rate limit or a network error.
+%% Evidence: E30.
 
 \begin{table}[H]
   \centering
@@ -41,30 +44,20 @@ The system part comes first and changes least, so that the provider can reuse th
 \end{table}
 %% Evidence: E82.
 
-The model can call built-in tools and the tools of MCP servers, which are registered in the same form, and the permission gate decides on each call.
-The results of MCP tools are kept in full in a file during a session, so a figure can still be traced after old results have been removed from the conversation.
-A result that contains numbers is also given an identifier, so that a chart is drawn from the stored numbers rather than from numbers copied by the model.
-%% Evidence: E10, E34.
-
-\label{sec:model-layer}
-The harness is not tied to one model.
-It reads each model's context size and abilities from a public catalogue \parencite{modelsdevndcatalogue} and connects to 14 providers through their own packages or to any interface compatible with that of OpenAI.
-It handles a failed request by its cause: it reports an exhausted quota or a wrong key at once, and it retries a rate limit or a network error.
-%% Evidence: E30.
-
 \label{sec:tool-exposure}
+The model can call built-in tools and the tools of MCP servers, which are registered in the same form, and the permission gate decides on each call.
 OpenTrading reads market data through MCP, whose specification defines how tools are listed and called \parencite{modelcontextprotocol2025specification}.
 Its MCP client connects to the group's data server, which offers 175 distinct tools and 6 prepared analysis workflows \parencite{group2026opentradingmcp}.
 The model sees these tools next to its own, prefixed with the server's name and deferred as in \cref{sec:tool-search}.
 %% Evidence: E12, E21.
-
-The server returns its results in one envelope, as the second objective requires (\cref{sec:objective}); \cref{lst:envelope} in \cref{sec:app-code} gives the code that builds it.
-The envelope states whether the data is available, its source and its time and, for the tools whose units have been checked, the units of prices.
-When data is missing, it gives the reason and whether a retry may help.
-OpenTrading relies on this envelope: the model can choose its next step instead of stopping or guessing, and the final answer can cite where each number came from.
-
 Each tool of the data server declares whether it only reads data or also writes, and the permission gate usually lets reading tools run without asking.
 A permanent permission is tied to the exact server, so a tool of the same name on another server needs the user's approval again.
+
+Every result of the data server arrives in the envelope of \cref{sec:envelope}, and the harness keeps it whole.
+The results of MCP tools are stored in full in a file during a session, so a figure can still be traced after old results have been removed from the conversation.
+A result that contains numbers is also given an identifier, so that a chart is drawn from the stored numbers rather than from numbers copied by the model.
+When data is missing, the model therefore receives the reason as the server gave it, not an empty result.
+%% Evidence: E10, E34.
 
 \label{sec:skills}
 Knowledge of the Vietnamese market is kept in 43 skills and 17 specialist agents, outside the fixed part of the prompt; a skill enters the prompt only when it is loaded.
@@ -76,8 +69,58 @@ A skill whose data tools are missing is hidden, and Vietnamese phrases kept with
 A specialist agent, for example for valuation, technical analysis or one side of a bull-and-bear debate, is a sub-agent with its own instructions; most of them have only tools that read data.
 The valuation agent, for instance, must compute both a simple discounted cash flow (DCF) and a comparison with peers, and must test how far the value moves with its main assumption.
 
+\section{Data Flow and Processing}\label{sec:dataflow}
+This section follows a question through the harness, then the paths by which memory is written and read, the data behind a call to the data server, and what the user sees in the terminal.
+\label{sec:question-flow}
+\Cref{fig:question-flow} follows one message through the harness.
+The user's profile and constraints are read first (step 2).
+If one of them exists but cannot be read, the turn is held, because the model would otherwise treat the user as someone without limits.
+Steps 4 to 6 are the loop of \cref{sec:agent-loop}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[scale=0.85]{question-flow}
+  \caption{Path of one question through the harness}\label{fig:question-flow}
+  \fignote{Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+\end{figure}
+
+Results from the web or from an MCP server carry a line that names their origin and states that instructions inside the data are not the user's words (step 5d).
+After an accepted answer, the tools whose source failed are listed (step 7).
+A long conversation would not fit into the model's context.
+Near the limit, old tool results are first replaced by short notes that, for MCP data, point to the stored evidence.
+If that is not enough, the model writes a summary of the older turns, and the latest turns are kept (step 8).
+%% Evidence: E34.
+
+\label{sec:memory-flow}
+\Cref{fig:memory-flow} shows the paths by which memory is written and read; the kinds of entry and the rules behind these paths are given in \cref{sec:memory}.
+The store is a single SQLite file in the OpenTrading data folder, readable only by its owner on systems that support it.
+%% Evidence: E48.
+Only the user writes memory, through four commands that each open a form, \texttt{/nho} for constraints and presentation styles, \texttt{/luandiem} for theses, \texttt{/baihoc} for lessons and \texttt{/quyetdinh} for decisions, and through the \texttt{/memory} screen.
+Every save passes one text check, which refuses over-long text and text that has the form of a key.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{memory-flow}
+  \caption{Paths by which memory is written and read}\label{fig:memory-flow}
+  \fignote{Note: solid arrows write, dashed arrows read, the dotted arrow is a proposal from the model. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+\end{figure}
+
+The model can at most end an answer with a suggestion card that opens the same form.
+A user who turns on automatic saving lets a card for a constraint or a presentation style be saved directly, but only when its rule is the user's own words of that turn.
+Constraints are read from the store at the start of every turn, read-only, and go to the main agent and every sub-agent.
+Presentation styles, theses and lessons reach the main agent only through the notebook (\emph{Sổ ghi nhớ}), the optional part of memory that the user turns on.
+The text of lessons and the details of theses reach the main agent only through the read-only tool \texttt{memory\_read}, which the model calls when it needs them.
+Before each turn, memory blocks of earlier turns are checked against the store and deleted entries are masked (step 2 of \cref{fig:question-flow}).
+%% Evidence: E48, E86.
+
+\label{sec:mcp-lifecycle}
+When OpenTrading calls a data tool, the server first checks the caller's access and limits.
+It reuses a recent answer to the same question where the market allows, and otherwise asks the provider; after repeated failures of a provider it stops calling it for a while.
+The result is cleaned by the rules of \cref{sec:data} and returned in the envelope of \cref{sec:envelope}.
+For OpenTrading this means that a failed source returns a clear reason quickly (step 7 of \cref{fig:question-flow}).
+
 \label{sec:interface}
-The user works in a Vietnamese terminal user interface (TUI).
+The user follows this flow in a Vietnamese terminal user interface (TUI).
 Besides the answer, it shows information that does not depend on the model: the permission mode, the share of the context in use, the running tools and sub-agents, and the data tools whose source failed.
 Charts are drawn in the terminal from labelled results, so the harness reads the numbers itself and the model receives only a short summary.
 \Cref{fig:tui} shows two parts of the screen during a real question about a share price.
@@ -97,60 +140,7 @@ Charts are drawn in the terminal from labelled results, so the harness reads the
   \fignote{Note: o, h, l and c are the open, high, low and close (OHLC) prices of a bar; the question was \enquote{Phân tích giá cổ phiếu FPT gần đây} (analyse the recent price of FPT shares). Source: screenshots of OpenTrading \parencite{group2026opentrading}.}
 \end{figure}
 
-\section{Data Flow and Processing}\label{sec:dataflow}
-This section follows a question through the harness, then the paths by which memory is written and read, and the data behind a call to the data server.
-
-\label{sec:question-flow}
-\Cref{fig:question-flow} follows one message through the harness.
-The user's profile and constraints are read first (step 2).
-If one of them exists but cannot be read, the turn is held, because the model would otherwise treat the user as someone without limits.
-Steps 4 to 6 are the loop of \cref{sec:agent-loop}.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[scale=0.85]{question-flow}
-  \caption{Path of one question through the harness}\label{fig:question-flow}
-  \fignote{Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
-\end{figure}
-
-Results from the web or from an MCP server carry a line that names their origin and states that instructions inside the data are not the user's words (step 5d).
-After an accepted answer, the tools whose source failed are listed (step 7).
-
-A long conversation would not fit into the model's context.
-Near the limit, old tool results are first replaced by short notes that, for MCP data, point to the stored evidence.
-If that is not enough, the model writes a summary of the older turns, and the latest turns are kept (step 8).
-%% Evidence: E34.
-
-\label{sec:memory-flow}
-\Cref{fig:memory-flow} shows the paths by which memory is written and read; the kinds of entry and the rules behind these paths are given in \cref{sec:memory}.
-The store is a single SQLite file in the OpenTrading data folder, readable only by its owner on systems that support it.
-%% Evidence: E48.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics{memory-flow}
-  \caption{Paths by which memory is written and read}\label{fig:memory-flow}
-  \fignote{Note: solid arrows write, dashed arrows read, the dotted arrow is a proposal from the model. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
-\end{figure}
-
-Only the user writes memory, through four commands that each open a form, \texttt{/nho} for constraints and presentation styles, \texttt{/luandiem} for theses, \texttt{/baihoc} for lessons and \texttt{/quyetdinh} for decisions, and through the \texttt{/memory} screen.
-Every save passes one text check, which refuses over-long text and text that has the form of a key.
-The model can at most end an answer with a suggestion card that opens the same form.
-A user who turns on automatic saving lets a card for a constraint or a presentation style be saved directly, but only when its rule is the user's own words of that turn.
-Constraints are read from the store at the start of every turn, read-only, and go to the main agent and every sub-agent.
-Presentation styles, theses and lessons reach the main agent only through the notebook (\texttt{Sổ ghi nhớ}), the optional part of memory that the user turns on.
-The text of lessons and the details of theses reach the main agent only through the read-only tool \texttt{memory\_read}, which the model calls when it needs them.
-Before each turn, memory blocks of earlier turns are checked against the store and deleted entries are masked (step 2 of \cref{fig:question-flow}).
-%% Evidence: E48, E86.
-
-\label{sec:mcp-lifecycle}
-When OpenTrading calls a data tool, the server first checks the caller's access and limits.
-It reuses a recent answer to the same question where the market allows, and otherwise asks the provider; after repeated failures of a provider it stops calling it for a while.
-The result is cleaned by the rules of \cref{sec:data} and returned in the envelope of \cref{sec:tool-exposure}.
-For OpenTrading this means that a failed source returns a clear reason quickly (step 7 of \cref{fig:question-flow}).
-
 \section{Deployment Strategy}\label{sec:deployment}
-
 This section covers the release of the harness and the deployment of the data server.
 \label{sec:release}
 OpenTrading runs on the user's computer.
@@ -167,7 +157,6 @@ The web service answers only calls that carry an access token issued by the grou
 On the server, provider credentials and the token are environment settings, never stored in the repository.
 
 \section{Scalability and Maintenance}\label{sec:scalability}
-
 This section covers how the data server copes with many calls and how both programs are tested.
 \label{sec:scaling}
 The data server is designed to stay responsive when many calls arrive together.
@@ -179,7 +168,6 @@ Each PR is tested automatically on Ubuntu and Windows; at \ThesisGet{otversion},
 The tests use a simulated model that returns prepared answers, including broken ones, and for the stop gate they hold both endings that must be caught and answers that must be left alone.
 These tests show that a rule does what it was designed to do; they do not show that it improves the answers.
 %% Evidence: E11, E35.
-
 The data server is tested in the same way: at the version described here, \num{1338} tests passed, covering \qty{71.69}{\percent} of its lines.
 A separate contract check calls every registered tool once over MCP with live data, except four tools that rewrite shared tables, and checks that each reply has the shape of the envelope.
 An automated test confirms that this check covers every registered tool apart from those four, but the live check itself is left out of the automated checks, because it depends on outside providers, and the group has no recorded run of it for the version described here.

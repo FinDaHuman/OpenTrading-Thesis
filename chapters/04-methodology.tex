@@ -2,32 +2,31 @@
 \chapter{Methodology}\label{ch:methodology}
 
 \section{Research Questions and Objectives}\label{sec:rq}
-The objectives of \cref{sec:objective} are turned into three research questions (RQs): RQ1 covers problems 1 and 2, RQ2 covers problem~3, and RQ3 tests the hypothesis of \cref{sec:problem}; \cref{sec:rq-answers} answers them.
+The objectives of \cref{sec:objective} are turned into three research questions (RQs): RQ1 covers problems 1 and 2, RQ2 covers problem~3, and RQ3 tests the hypothesis of \cref{sec:problem}.
+RQ1 is the main question, as it matches the objective with the largest weight; RQ3 checks what tests cannot, whether the harness changes the answers.
+The harness is judged on whether its figures and conclusions match the data; only the 36 investor tasks are scored by later prices, and no trading returns are measured.
+The three questions and their measures follow, and \cref{sec:rq-answers} answers them.
 \begin{description}
   \item[RQ1.~] Can a harness enforce in code, and not only ask in its prompt, that the figures of a financial answer come from tool results or from programs (problem~1) and that the investor's stored rules reach the model in every turn (problem~2)?
-  Measure: for each rule of \cref{sec:algorithm}, automated tests show whether the code behaves as designed (\cref{sec:testing}); the benchmark shows the effect on answers for memory and for refusal tasks (\cref{sec:validation}), while the effect of the stop gate and of figure tracing is not measured.
+  Measure: for each rule of \cref{sec:algorithm}, automated tests show whether the code behaves as designed (\cref{sec:testing}); the benchmark measures answers on memory and refusal tasks (\cref{sec:validation}), while the effect of the stop gate and of figure tracing is not measured.
   \item[RQ2.~] How should a market-data server return the results of many providers so that the agent knows the availability, the source and the time of each figure (problem~3)?
   Measure: whether every tool replies in one envelope that states them, checked by a contract check that calls the tools with live data and by a test of the stated units of price tools.
   \item[RQ3.~] With the same model and the same data, does OpenTrading answer more financial tasks correctly than two general-purpose harnesses, OpenCode and DeepSeek Harness, and with how many tokens?
   Measure: accuracy, an exact sign test on paired results, and time and token use (\cref{sec:metrics}); the answer is in \cref{sec:results}.
 \end{description}
-RQ1 is the main question, as it matches the objective with the largest weight; RQ3 checks what tests cannot, whether the harness changes the answers.
-The harness is judged on whether its figures and conclusions match the data; only the 36 investor tasks are scored by later prices, and no trading returns are measured.
 
 \section{Data Collection and Preprocessing}\label{sec:data}
 OpenTrading stores no market data itself; it reads the data through MCP from the group's data server, opentrading-mcp, which offers 175 distinct tools \parencite{group2026opentradingmcp}.
 %% Evidence: E12.
-The server collects the following sources behind one interface:
-\begin{enumerate}
-  \item prices and indices of the Vietnamese exchanges, through the free tier of the vnstock library \parencite{vnstockndarchitecture};
-  \item financial statements from Vietstock, through a paid account \parencite{vietstockndatafeed};
-  \item market data from DNSE \parencite{dnsendopenapi};
-  \item global indices and commodities from Yahoo Finance, crypto-assets from Binance, macroeconomic series from the Federal Reserve Economic Data (FRED) and the World Bank, and news events from the Global Database of Events, Language and Tone (GDELT).
-\end{enumerate}
+For Vietnamese equities, the server reads prices and indices of the exchanges through the free tier of the vnstock library \parencite{vnstockndarchitecture}, financial statements from Vietstock through a paid account \parencite{vietstockndatafeed}, and market data from DNSE \parencite{dnsendopenapi}.
+For global context, it adds indices and commodities from Yahoo Finance, crypto-assets from Binance, macroeconomic series from the Federal Reserve Economic Data (FRED) and the World Bank, and news events from the Global Database of Events, Language and Tone (GDELT).
+All these sources are offered behind one interface, so the model calls each of them in the same way.
 
-The providers disagree on units, periods and dates, so the data is cleaned inside the server by four rules before the model reads it:
+The providers disagree on units, periods and dates.
+Even within one library, price bars are given in thousands of đồng and quotes in đồng \parencite{vnstockndtrading}, and a price read in the wrong unit is \num{1000} times too small or too large.
+The data is therefore cleaned inside the server by four rules before the model reads it:
 \begin{enumerate}
-  \item Results of price tools state the units of their numbers where the units have been checked, because even within one library price bars are given in thousands of \enquote{đồng} and quotes in đồng \parencite{vnstockndtrading}, and a price read in the wrong unit is \num{1000} times too small or too large.
+  \item Results of price tools state the units of their numbers where the units have been checked.
 %% Evidence: E64.
   \item Reporting periods are sorted from the oldest to the newest, and a price bar without a date is dropped, so that no date is invented.
   \item Missing data is reported as missing, with a reason, rather than filled with an estimate.
@@ -38,7 +37,13 @@ The providers disagree on units, periods and dates, so the data is cleaned insid
 The project does not train a model, so its algorithms are the rules of the harness.
 Many of these rules are standard in agent harnesses; others were adapted or designed for financial research.
 \Cref{tab:standard-vs-finance} separates the two, names the origin of each idea and links each part to the problem it addresses.
-The standard parts are summarised first; the parts adapted or designed for financial research, where the project's own work lies, are described in detail afterwards.
+The standard parts are summarised first; the parts adapted or designed for financial research, where the project's own work lies, are then described problem by problem: wrong figures, memory for the investor and scattered Vietnamese data.
+
+Two kinds of evidence are kept apart from the start.
+Every part has automated tests with a simulated model, which show that its code behaves as designed (\cref{sec:testing}).
+The benchmark of \cref{sec:validation} measured only part of this: memory was measured by tasks designed for it, while the grounding rules, the arithmetic shell, which all three harnesses shared, the stop gate, figure tracing, the check of tool inputs and the envelope were on but had no measured effect of their own.
+Tool search, the permission gate, sub-agents, Ultradesk and skills were off or unused in the benchmark, so only their tests speak for them.
+%% Evidence: E23, E24, E32, E65, E75, E87, E88.
 
 \label{sec:agent-loop}
 \label{sec:tool-search}
@@ -74,14 +79,14 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
     \multicolumn{4}{@{}l}{\textit{Parts adapted or designed for financial research}}\\
     Grounding rules & \textcite{kang2023deficiency} & Every figure on prices, statements and the economy must come from a tool result; views on the future only as scenarios & 1\\
     Calculation by program & \textcite{gao2023pal,chen2023program} & Arithmetic-only commands run in the shell without approval; their numbers are looked up in the data read & 1\\
-    Stop gate & Designed by the group, after the early-completion failures of \textcite{anthropic2025harnesses} & A case for answers that give untraced figures as fetched data when no tool ran & 1\\
+    Stop gate & Designed by the group, after \textcite{anthropic2025harnesses} & A case for answers that give untraced figures as fetched data when no tool ran & 1\\
     Figure tracing & Designed by the group & Figures of an answer compared with the numbers read, across the scales of per cent, thousands, millions and billions & 1\\
     Investor memory & Instruction files of Claude Code \parencite{anthropicndmemory} & Five kinds of entry written only by the user; constraints sent to every agent in every turn, presentation styles, theses and lessons to the main agent only, decisions to no agent & 2\\
     Envelope of the data server & MCP \parencite{modelcontextprotocol2025specification} & Availability, source and time in every result of the 175 tools; units where they have been checked & 3\\
     Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: problems 1 to 3 are wrong figures, memory for the investor and scattered Vietnamese data. Source: the cited works; OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+  \fignote{Note: problems 1 to 3 are wrong figures, investor memory and scattered Vietnamese data. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 %% Evidence: E12, E23--E29, E44.
 
@@ -122,7 +127,9 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
 \end{algorithm}
 
 \label{sec:grounding-rules}
-The parts specific to finance start with the system prompt, which sets the grounding rules in a fixed order of priority.
+\textbf{Problem~1: wrong figures.}
+Four parts address wrong figures: the grounding rules of the system prompt, calculation by program, the stop gate and figure tracing.
+The system prompt sets the grounding rules in a fixed order of priority.
 The core rules come first, then the working rules of the system, then the user's request in the current turn, and then the default presentation, the investor profile, the active skill and memory.
 A request typed in the current turn therefore takes precedence for that turn over the presentation styles, theses and lessons in memory, which stay unchanged in the store.
 Constraints are the exception: they apply even when the user asks to ignore memory, and the model is told to name a constraint that a request would break and to offer another option.
@@ -131,7 +138,7 @@ This order is an instruction to the model, not a check in the code.
 Two rules target the main risk of a financial assistant, a confident answer with a wrong number \parencite{kang2023deficiency}.
 First, every figure on prices, volumes, financial statements or the economy must come from a tool result in the same conversation, and missing data must be named rather than estimated.
 Second, the model must not calculate in its head but run each calculation as a program.
-Views on the future must be given as scenarios, each with its assumptions, the conditions that would prove it wrong and a likelihood.
+A further rule asks that views on the future be given as scenarios, each with its assumptions, the conditions that would prove it wrong and a likelihood.
 The machine profile, used when another program reads the answer, drops the guidance on style and follows the answer format that the program gives.
 
 Calculation by program addresses the first cause of wrong figures \parencite{gao2023pal}.
@@ -179,7 +186,7 @@ A figure $x$, read without its sign and written with $d$ decimals, is traced whe
 \end{equation}
 Here $S$ is the set of numbers in the question, the memory and skills in use, the tool results, the outputs of shell commands and the earlier messages, and $K$ holds the scales of per cent, thousands, millions and billions.
 For example, a tool result of a net profit of \num{1234567} million đồng traces an answer of \enquote{1,234.6 billion đồng} with $k=10^{-3}$, and a P/E ratio of 12.34 traces an answer of 12.3 but not one of 12.4.
-The absolute value $\lvert s\rvert$ is used because Vietnamese answers often write the sign in words, as in \enquote{giảm 3,2\%} (a fall of \qty{3.2}{\percent}) for a change of $-3.2$; the cost is that a figure with the wrong sign is also traced, and one answer in the benchmark with a wrong sign was accepted by the check (\cref{sec:error-analysis}).
+The absolute value $\lvert s\rvert$ is used because Vietnamese answers often write the sign in words, as in \enquote{giảm 3,2\%} (a fall of \qty{3.2}{\percent}) for a change of $-3.2$; the cost is that a figure with the wrong sign is also traced, so an answer that gives $-0.61$ for a change of $+0.61$, as one benchmark answer did (\cref{sec:error-analysis}), could pass the check.
 A figure written with a dot, such as 16.800, means \num{16800} in Vietnamese notation but 16.8 in English notation, so it is traced if either reading is.
 Dates, plain whole numbers and figures on a line that the model marks as its own calculation are left out; this avoids false alarms on ratios worked out from fetched figures, but a figure marked wrongly is not checked.
 Because a false alarm can spoil a correct answer, untraced figures make the stop gate send an answer back only if no tool ran; if tools ran, they are only recorded.
@@ -187,7 +194,8 @@ Tracing cannot show that a figure is correct, since a figure may match by chance
 %% Evidence: E27.
 
 \label{sec:memory}
-Investor memory addresses problem~2.
+\textbf{Problem~2: memory for the investor.}
+Investor memory addresses this problem.
 An investor sets rules, such as not trading on margin, forms views on companies, draws lessons and records decisions (\cref{tab:memory-kinds}), and expects them to persist across sessions, while a model starts each session with a fresh context \parencite{anthropicndmemory}.
 Memory systems in the literature let the agent write its own memory, from paged tiers \parencite{packer2023memgpt} to stored reflections \parencite{park2023generative,shinn2023reflexion} and self-linked notes \parencite{xu2025amem}, surveys separate working from long-term memory \parencite{sumers2024cognitive,zhang2025survey}, and financial agents write their own memory for trading \parencite{yu2023finmem}.
 OpenTrading makes the opposite choice: only the user can save a memory entry, and the model can at most propose one through a suggestion card that opens the memory form (\cref{sec:memory-flow}).
@@ -204,11 +212,11 @@ A rule in memory steers the answers that follow, so if the agent could write mem
     \addlinespace[2pt]
     Presentation style & how answers should look & \num{1000} in total & main agent, every turn\\
     \addlinespace[2pt]
-    Investment thesis & view on one subject, its state, up to \num{8} invalidation conditions and a review date & \num{350} line; \num{160} per condition; \num{4000} detail & main agent: name in the index; line when the subject is in focus; detail through the read tool\\
+    Investment thesis & view on one subject, its state, up to \num{8} invalidation conditions and a review date & \num{350} per line; \num{160} per condition; \num{4000} detail & main agent: name in the index; line when the subject is in focus; detail through the read tool\\
     \addlinespace[2pt]
     Lesson & title, summary, exceptions, detail & \num{120} title; \num{320} summary; \num{320} exceptions; \num{4000} detail & main agent: title in the index; text through the read tool\\
     \addlinespace[2pt]
-    Decision & what was done and why, the expectation and what would change the user's mind & \num{120} action; \num{2000} each other part & never sent\\
+    Decision & what was done and why, the expectation and what would change the user's mind & \num{120} action; \num{2000} for each other part & never sent\\
     \bottomrule
   \end{tabularx}
   \fignote{Note: limits count characters after Unicode normalisation; presentation styles, theses and lessons are sent only when the user has turned on the notebook, the optional part of memory described in \cref{sec:memory-flow}; the read tool is \texttt{memory\_read}. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
@@ -248,11 +256,19 @@ Each save is checked against the version of the entry that the form loaded, so a
 Deletion is logical: the content of the entry is erased, its identifier is kept, and it is no longer sent to the model.
 %% Evidence: E49.
 
+\label{sec:envelope}
+\textbf{Problem~3: scattered Vietnamese data.}
+The harness does not reach each provider itself: it reads all of them through the group's data server, which cleans the data by the rules of \cref{sec:data} and returns every result in one envelope, built by the code of \cref{lst:envelope} in \cref{sec:app-code}.
+The envelope states whether the data is available, its source and its time and, for the tools whose units have been checked, the units of prices.
+When data is missing, it gives the reason and whether a retry may help.
+The model can therefore choose its next step instead of stopping or guessing, and the final answer can cite where each number came from.
+MCP itself defines how tools are listed and called but not what a result must state \parencite{modelcontextprotocol2025specification}, so this envelope is the group's addition on top of the protocol.
+%% Evidence: E12, E64; mcp de956f8 schemas.py (Listing 1).
+
 \section{Model Configuration and Validation}\label{sec:validation}
 The project does not train a model, so validation asks whether the harness, not the model, improves the answers.
 For a financial assistant two qualities matter most: the answer must be correct, both in its calculation and in its conclusion, and it must arrive quickly.
 These two criteria shaped the benchmark with which OpenTrading was compared with two general-purpose harnesses, OpenCode and DeepSeek Harness \parencite{group2026opentradingbenchmark}; its tasks, design and scoring are described below.
-
 \label{sec:bench-tasks}
 The benchmark holds 300 tasks, questions in Vietnamese based on common tasks of financial analysis, each with a required answer format.
 They fall into the five groups of \cref{tab:taskset}, so that the result does not depend on one kind of question.
@@ -289,7 +305,7 @@ The environment was set up to give no harness an advantage outside its design:
   \item Every harness saw the same data tools.
   OpenTrading also had its tool for reading the full stored result of an earlier data call (\cref{sec:architecture}) and, in memory tasks, its read-only memory tool.
   Its tool search was off, every command ran without approval inside a sandbox, and no reminders were sent after tool results.
-  Of its grounded mode, only the input check was on; its answer policy for financial figures was off.
+  Of its grounded mode, only the input check was on; its optional answer policy for financial figures, separate from the grounding rules of the prompt, was off.
 %% Evidence: E24, E32.
   \item The clock of every harness was set to the snapshot date, so that the snapshot looked current to each harness.
   \item Questions that a harness normally asks its user, such as a request for permission, were answered automatically in the same way.
@@ -316,14 +332,15 @@ Before the run, the judge was tested on 200 controlled answers, correct ones and
 %% Evidence: E17, E37, E43, E71.
 
 \section{Evaluation Metrics}\label{sec:metrics}
-The primary metric is accuracy, compared between harnesses with a paired sign test, followed by speed and token use, and reliability; the accuracy $\hat{p}_h$ of a harness $h$ is the share of tasks that it answered correctly:
+The primary metric is accuracy, compared between harnesses with a paired sign test; speed, token use and reliability follow it and are reported apart.
+The accuracy $\hat{p}_h$ of a harness $h$ is the share of tasks that it answered correctly:
 \begin{equation}\label{eq:accuracy}
   \hat{p}_h=\frac{1}{\lvert T\rvert}\sum_{t\in T} y_{h,t},
 \end{equation}
 where $T$ is a set of tasks and $y_{h,t}$ is 1 when the trial of task $t$ in harness $h$ is correct under the rules of \cref{sec:bench-scoring} and 0 otherwise.
 The overall accuracy of each harness is also given with a \qty{95}{\percent} Wilson score interval \parencite{wilson1927probable}.
 
-Two harnesses are compared on the same tasks.
+Two harnesses are compared on the same tasks, through the tasks on which they disagree.
 Let $w$ be the number of tasks that OpenTrading answered correctly and the other harness did not, $l$ the reverse, and $n=w+l$.
 If the two harnesses were equally good, each of these $n$ tasks would be equally likely to fall either way, so the exact two-sided sign test \parencite{dixon1946sign} gives
 \begin{equation}\label{eq:sign-test}
@@ -332,17 +349,18 @@ If the two harnesses were equally good, each of these $n$ tasks would be equally
 Tasks that both harnesses answered correctly, or both incorrectly, carry no information about the difference and are left out.
 This is the exact form of McNemar's test, which compares two systems on the same test items through the items on which they disagree \parencite{dietterich1998approximate}.
 
-Speed and token use are measured for every trial and reported separately, never added to accuracy as one score:
-\begin{enumerate}
-  \item Time per trial, from the question to the final answer, given as the median and the 90th percentile, because a few slow trials matter to a user even when the typical trial is fast.
-  \item Model requests and data-tool calls per trial, which show how much work a harness needs to reach an answer.
-  \item Input and output tokens per trial, as reported by the model provider, and the tokens per correct answer.
-\end{enumerate}
+Speed and token use are measured for every trial and reported separately, never added to accuracy as one score.
+Time per trial, from the question to the final answer, is given as the median and the 90th percentile, because a few slow trials matter to a user even when the typical trial is fast.
+Model requests and data-tool calls per trial show how much work a harness needs to reach an answer.
+Input and output tokens per trial are taken as reported by the model provider, together with the tokens per correct answer.
 Reliability is described by the trials without an answer, false refusals of answerable tasks, numbers given where the correct answer is a refusal, and trials rejected because a number lay outside the tolerance.
 
 \section{Implementation Plan}\label{sec:implementation-plan}
 The method was implemented in three phases, one for each research question of \cref{sec:rq}; \cref{tab:plan} gives the work, output and acceptance check of each.
 \label{sec:stages}
+The phases overlapped in time, but each relied on the one before.
+The harness rules needed real figures from the data server, and the benchmark needed a harness that runs without a user.
+Keeping the data server behind MCP let the programs be built and tested separately.
 
 \begin{table}[H]
   \centering
@@ -361,19 +379,15 @@ The method was implemented in three phases, one for each research question of \c
   \fignote{Source: the group's time plan.}
 \end{table}
 
-The phases overlapped in time, but each relied on the one before.
-The harness rules needed real figures from the data server, and the benchmark needed a harness that runs without a user.
-Keeping the data server behind MCP let the programs be built and tested separately.
-
 \label{sec:stack}
 The harness is written in TypeScript on Bun.
 It uses the Vercel AI SDK for model providers and OpenTUI for the interface.
 The data server is written in Python, the language of the quantitative libraries and of the sources of Vietnamese market data, and uses the vnstock libraries and pandas.
+The two programs meet only through MCP, so neither depends on the libraries of the other.
 %% Evidence: E50.
 
 \section{Ethical Considerations}\label{sec:ethics}
 The ethical considerations of the project concern the use of its analysis, the privacy of the user's data, the licences of software and data, and the use of AI tools by the group.
-
 The first concerns the use of the analysis.
 The harness may recommend buying, holding or selling, but the decision stays with the user.
 The model must give the reasons, the main risks and what would prove the call wrong, and no built-in tool places orders.
@@ -390,7 +404,6 @@ The question, the tool results and the memory placed in the prompt must still go
 The third concerns licences: the harness is released under the Apache 2.0 licence and the data server under the MIT licence.
 These licences give no right to market data, whose use follows the terms of each provider.
 The group used the data only for research and study.
-
 The fourth concerns the group's use of AI tools: the group used Claude Code, OpenAI Codex and ChatGPT mainly to write and fix code.
 This code reached the main branch through PRs that need one approval, although administrators can bypass this rule.
 The group is responsible for all code and text.

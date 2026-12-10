@@ -63,7 +63,7 @@ Read by column, the table therefore shows the gaps stated with each problem in \
 The architecture of OpenTrading follows from these gaps: the project addresses them with parts of OpenTrading that a general-purpose harness does not have, and the gap in evaluation of \cref{sec:problem} with its benchmark; \cref{sec:algorithm} separates these parts from the standard ones.
 For the first gap, the harness instructs the model to run arithmetic as programs and compares the figures of an answer with the numbers in tool results (\cref{sec:figure-tracing}).
 For the second, it keeps the investor's entries in a memory that only the user can change and sends the current constraints with every request (\cref{sec:memory}).
-For the third, one data server collects the sources behind one envelope that states availability and provenance (\cref{sec:data,sec:tool-exposure}).
+For the third, one data server collects the sources behind one envelope that states availability and provenance (\cref{sec:data,sec:envelope}).
 For the gap in evaluation, the benchmark compares three harnesses with the same model and data and reports token use, which drives the cost of model calls (\cref{sec:speed-cost}).
 A prompt can ask for cited figures but cannot check them, so part of these rules is moved into code.
 
