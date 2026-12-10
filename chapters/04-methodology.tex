@@ -2,14 +2,14 @@
 \chapter{Methodology}\label{ch:methodology}
 
 \section{Research Questions and Objectives}\label{sec:rq}
-The objectives of \cref{sec:objective} are turned into three research questions (RQs): RQ1 covers problems 1 and 2, RQ2 covers problem~3, and RQ3 tests the hypothesis of \cref{sec:problem}.
+The objectives of \cref{sec:objective} are turned into three research questions (RQs): RQ1 covers Problems 1 and 2, RQ2 covers Problem~3, and RQ3 tests the hypothesis of \cref{sec:problem}.
 RQ1 is the main question, as it matches the objective with the largest weight; RQ3 checks what tests cannot, whether the harness changes the answers.
 The harness is judged on whether its figures and conclusions match the data; only the 36 investor tasks are scored by later prices, and no trading returns are measured.
 The three questions and their measures follow, and \cref{sec:rq-answers} answers them.
 \begin{description}
-  \item[RQ1.~] Can a harness enforce in code, and not only ask in its prompt, that the figures of a financial answer come from tool results or from programs (problem~1) and that the investor's stored rules reach the model in every turn (problem~2)?
+  \item[RQ1.~] Can a harness enforce in code, and not only ask in its prompt, that the figures of a financial answer come from tool results or from programs (Problem~1) and that the investor's stored rules reach the model in every turn (Problem~2)?
   Measure: for each rule of \cref{sec:algorithm}, automated tests show whether the code behaves as designed (\cref{sec:testing}); the benchmark measures answers on memory and refusal tasks (\cref{sec:validation}), while the effect of the stop gate and of figure tracing is not measured.
-  \item[RQ2.~] How should a market-data server return the results of many providers so that the agent knows the availability, the source and the time of each figure (problem~3)?
+  \item[RQ2.~] How should a market-data server return the results of many providers so that the agent knows the availability, the source and the time of each figure (Problem~3)?
   Measure: whether every tool replies in one envelope that states them, checked by a contract check that calls the tools with live data and by a test of the stated units of price tools.
   \item[RQ3.~] With the same model and the same data, does OpenTrading answer more financial tasks correctly than two general-purpose harnesses, OpenCode and DeepSeek Harness, and with how many tokens?
   Measure: accuracy, an exact sign test on paired results, and time and token use (\cref{sec:metrics}); the answer is in \cref{sec:results}.
@@ -41,7 +41,7 @@ The standard parts are summarised first; the parts adapted or designed for finan
 
 Two kinds of evidence are kept apart from the start.
 Every part has automated tests with a simulated model, which show that its code behaves as designed (\cref{sec:testing}).
-The benchmark of \cref{sec:validation} measured only part of this: memory was measured by tasks designed for it, while the grounding rules, the arithmetic shell, which all three harnesses shared, the stop gate, figure tracing, the check of tool inputs and the envelope were on but had no measured effect of their own.
+The benchmark of \cref{sec:validation} measured only part of this: memory was measured by tasks designed for it, while the grounding rules, the arithmetic shell (shared by all three harnesses), the stop gate, figure tracing, the check of tool inputs and the envelope were on but had no measured effect of their own.
 Tool search, the permission gate, sub-agents, Ultradesk and skills were off or unused in the benchmark, so only their tests speak for them.
 %% Evidence: E23, E24, E32, E65, E75, E87, E88.
 
@@ -55,9 +55,9 @@ Three failure limits keep a model from repeating a call that fails \parencite{qi
 %% Evidence: E25, E26, E69.
 With 175 data tools and the harness's own tools, sending every definition in every request would take a large share of the context, and ToolLLM likewise retrieves the relevant APIs from a large pool \parencite{qin2024toolllm}; tools are therefore deferred once there are more than 40 of them or once they would take more than \qty{10}{\percent} of the context, and the model loads them through a search tool (\cref{alg:tool-search} in \cref{sec:app-code}).
 %% Evidence: E23.
-The grounded mode is an option for runs without a user; in it, every argument of a data tool is checked, before the call is sent, against the input schema that the server declares under MCP \parencite{modelcontextprotocol2025specification}.
+The grounded mode, despite its name, checks the inputs of tools rather than the answers: it is an option for runs without a user, and in it every argument of a data tool is checked, before the call is sent, against the input schema that the server declares under MCP \parencite{modelcontextprotocol2025specification}.
 %% Evidence: E24.
-Every tool call passes a permission gate with the four modes of \cref{tab:permission-modes}, ideas taken from Claude Code \parencite{anthropicndmodes,anthropic2026auto}; in the auto mode a second model reviews actions without seeing tool results, so that text planted in data cannot persuade it \parencite{greshake2023injection}.
+Every tool call passes a permission gate with the four modes of \cref{tab:permission-modes}, with ideas taken from Claude Code \parencite{anthropicndmodes,anthropic2026auto}; in the auto mode a second model reviews actions without seeing tool results, so that text planted in data cannot persuade it \parencite{greshake2023injection}.
 %% Evidence: E28.
 A long task can be handed to sub-agents, which receive a form with the purpose, the known facts and the questions and return a report \parencite{anthropic2025multiagent}; Ultradesk fixes the division of work for four recurring tasks in code rather than leaving it to the model \parencite{anthropic2024agents}, after TradingAgents for the debate \parencite{xiao2024tradingagents}.
 %% Evidence: E29.
@@ -83,10 +83,10 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
     Figure tracing & Designed by the group & Figures of an answer compared with the numbers read, across the scales of per cent, thousands, millions and billions & 1\\
     Investor memory & Instruction files of Claude Code \parencite{anthropicndmemory} & Five kinds of entry written only by the user; constraints sent to every agent in every turn, presentation styles, theses and lessons to the main agent only, decisions to no agent & 2\\
     Envelope of the data server & MCP \parencite{modelcontextprotocol2025specification} & Availability, source and time in every result of the 175 tools; units where they have been checked & 3\\
-    Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3\\
+    Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & --\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: problems 1 to 3 are wrong figures, investor memory and scattered Vietnamese data. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
+  \fignote{Note: Problems 1 to 3 are wrong figures, investor memory and scattered Vietnamese data. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 %% Evidence: E12, E23--E29, E44.
 
@@ -97,12 +97,12 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
     \toprule
     {Mode} & {Writing a file in the workspace} & {Shell command}\\
     \midrule
-    Read only (default) & the user, every time & the user, every time\\
-    Ask & the user, who may allow a folder & the user, who may allow a command\\
+    Read only (default) & The user, every time & The user, every time\\
+    Ask & The user, who may allow a folder & The user, who may allow a command\\
     \addlinespace[2pt]
-    Auto & new files: allowed; others: reviewing model & simple read-only commands: allowed; others: reviewing model\\
+    Auto & New files: allowed; others: reviewing model & Simple read-only commands: allowed; others: reviewing model\\
     \addlinespace[2pt]
-    Bypass & allowed & allowed\\
+    Bypass & Allowed & Allowed\\
     \bottomrule
   \end{tabularx}
   \fignote{Note: arithmetic commands and simple folder listings are allowed in every mode. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
@@ -143,7 +143,8 @@ The machine profile, used when another program reads the answer, drops the guida
 
 Calculation by program addresses the first cause of wrong figures \parencite{gao2023pal}.
 A shell command that contains only arithmetic, that is numbers, operators, a few mathematical functions and its own variables, runs without asking the user, and the harness looks up the numbers in the command among the numbers that the model has read.
-Two kinds of calculation therefore exist: technical indicators and statistics are computed in code by the data server, and any other calculation runs in the shell; the model is told not to compute in words.
+Two kinds of calculation exist: technical indicators and statistics are computed in code by the data server, and any other calculation runs in the shell; the model is told not to compute in words.
+The benchmark gave all three harnesses the same arithmetic shell, so it could not show the effect of this part (\cref{sec:rq-answers}).
 %% Evidence: E25, E27.
 
 An agent may declare its work finished before it is done \parencite{anthropic2025harnesses}, and likewise a model that stops calling tools has not always answered.
@@ -158,19 +159,19 @@ The case specific to finance is the last one: an answer that gives figures as fe
     \toprule
     {Group} & {Sign in the last step} & {The model is asked to}\\
     \midrule
-    Broken call & a malformed tool call; a call written as text & make the call again, or answer\\
+    Broken call & A malformed tool call; a call written as text & Make the call again, or answer\\
     \addlinespace[2pt]
-    Cut answer & an answer cut at the output limit & continue where it stopped\\
+    Cut answer & An answer cut at the output limit & Continue where it stopped\\
     \addlinespace[2pt]
-    No answer & no text; a draft; only a plan; a fragment; a repeat of the question; a repeat of an instruction of the harness & answer, or fetch missing data first\\
+    No answer & No text; a draft; only a plan; a fragment; a repeat of the question; a repeat of an instruction of the harness & Answer, or fetch missing data first\\
     \addlinespace[2pt]
-    Untraced figures & untraced figures (at least two, and at least half of all) given as fetched data although no tool ran & fetch the data first, or say that it is missing\\
+    Untraced figures & Untraced figures (at least two, and at least half of all) given as fetched data although no tool ran & Fetch the data first, or say that it is missing\\
     \bottomrule
   \end{tabularx}
   \fignote{Note: the model's task list does not count as a tool here. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 
-A turn may be sent back at most twice for any of these cases.
+A turn may be sent back at most twice in total for these cases.
 Independently, if a tool has already returned data, an empty answer may be retried up to three times, so a turn has at most $2+3=5$ recoveries.
 An answer that is still empty after that ends the turn with a statement that there is no answer; any other answer is kept, with a warning if its figures are untraced.
 The gate checks the form of an answer, not its truth.
@@ -198,7 +199,7 @@ Tracing cannot show that a figure is correct, since a figure may match by chance
 Investor memory addresses this problem.
 An investor sets rules, such as not trading on margin, forms views on companies, draws lessons and records decisions (\cref{tab:memory-kinds}), and expects them to persist across sessions, while a model starts each session with a fresh context \parencite{anthropicndmemory}.
 Memory systems in the literature let the agent write its own memory, from paged tiers \parencite{packer2023memgpt} to stored reflections \parencite{park2023generative,shinn2023reflexion} and self-linked notes \parencite{xu2025amem}, surveys separate working from long-term memory \parencite{sumers2024cognitive,zhang2025survey}, and financial agents write their own memory for trading \parencite{yu2023finmem}.
-OpenTrading makes the opposite choice: only the user can save a memory entry, and the model can at most propose one through a suggestion card that opens the memory form (\cref{sec:memory-flow}).
+OpenTrading makes the opposite choice: only the user can save a memory entry, and the model can at most propose one through a suggestion card that opens the memory form, or that is saved directly only if the user has turned on automatic saving and the rule is in the user's own words (\cref{sec:memory-flow}).
 A rule in memory steers the answers that follow, so if the agent could write memory, text from a web page, a tool result or a sub-agent could become a rule \parencite{greshake2023injection}.
 
 \begin{table}[H]
@@ -208,15 +209,15 @@ A rule in memory steers the answers that follow, so if the agent could write mem
     \toprule
     {Kind} & {Holds} & {Size limit (characters)} & {Sent to}\\
     \midrule
-    Constraint & a rule of the user, such as no trading on margin & \num{200} each, \num{1500} in total & main agent and every sub-agent, every turn\\
+    Constraint & A rule of the user, such as no trading on margin & \num{200} each, \num{1500} in total & Main agent and every sub-agent, every turn\\
     \addlinespace[2pt]
-    Presentation style & how answers should look & \num{1000} in total & main agent, every turn\\
+    Presentation style & How answers should look & \num{1000} in total & Main agent, every turn\\
     \addlinespace[2pt]
-    Investment thesis & view on one subject, its state, up to \num{8} invalidation conditions and a review date & \num{350} per line; \num{160} per condition; \num{4000} detail & main agent: name in the index; line when the subject is in focus; detail through the read tool\\
+    Investment thesis & View on one subject, its state, up to \num{8} invalidation conditions and a review date & \num{350} per line; \num{160} per condition; \num{4000} detail & Main agent: name in the index; line when the subject is in focus; detail through the read tool\\
     \addlinespace[2pt]
-    Lesson & title, summary, exceptions, detail & \num{120} title; \num{320} summary; \num{320} exceptions; \num{4000} detail & main agent: title in the index; text through the read tool\\
+    Lesson & Title, summary, exceptions, detail & \num{120} title; \num{320} summary; \num{320} exceptions; \num{4000} detail & Main agent: title in the index; text through the read tool\\
     \addlinespace[2pt]
-    Decision & what was done and why, the expectation and what would change the user's mind & \num{120} action; \num{2000} for each other part & never sent\\
+    Decision & What was done and why, the expectation and what would change the user's mind & \num{120} action; \num{2000} for each other part & Never sent\\
     \bottomrule
   \end{tabularx}
   \fignote{Note: limits count characters after Unicode normalisation; presentation styles, theses and lessons are sent only when the user has turned on the notebook, the optional part of memory described in \cref{sec:memory-flow}; the read tool is \texttt{memory\_read}. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}

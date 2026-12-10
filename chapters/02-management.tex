@@ -49,7 +49,7 @@ For risk management, the group tracked risks from week 10 as GitHub issues with 
     Market-data server & Market-data tools, one envelope for every result, cloud deployment & opentrading-mcp & Long\\
     Evaluation & Task set, frozen data snapshot, comparison of three harnesses & opentrading-benchmark & Long\\
     Quality assurance & Test suite, automated checks on each pull request, system prompts, manual and offline test cases & Tests, checks and system prompts of OpenTrading; test reports & Trung\\
-    Report & Parts I to IX, figures, references & This report & All members\\
+    Report & Chapters I to IX, figures, references & This report & All members\\
     \bottomrule
   \end{tabularx}
   \fignote{Source: the group's time plan and tracking issue; merged pull requests and test reports on issues in the group's repositories.}
@@ -98,7 +98,7 @@ For quality management, every change to the harness goes through a PR; only four
 %% Evidence: E81.
 Each PR runs a type check and tests on Ubuntu and Windows, shell tests on macOS and Linux, a build check and a secret scan for known key patterns.
 Releases also run installer checks on three operating systems.
-The test counts are in \cref{sec:testing}, and the benchmark repository has \num{1199} passing tests of the current study.
+The test counts are in \cref{sec:testing}, and the benchmark repository has \num{1199} passing tests for the v4.7 study.
 %% Evidence: E11, E13, E35, E59.
 On OpenTrading, a member without administrator rights cannot merge a change until it has one approval and the tests on Ubuntu and Windows and the secret scan pass.
 %% Evidence: E74.
@@ -115,7 +115,7 @@ The 900 trials of the benchmark used about 75.6 million tokens; the tokens of ea
 
 \label{sec:change}
 For change management, larger decisions are written down as short decision records with their reason.
-Changes to the benchmark plan after it was fixed are recorded as amendments, apart from the grading corrections of \cref{sec:bench-scoring}, so that planned and later analyses stay apart.
+Changes to the benchmark plan after it was fixed are recorded as amendments, so that planned and later analyses stay apart; the grading corrections of \cref{sec:bench-scoring} were not, and that section reports them as made after the results had been seen.
 \label{sec:closure}
 At closure, each version of the product ends with a tagged release and its release notes (\cref{sec:release}).
 After Review 1.1 the group revised this report following the board's feedback, and the project closes with the first defence; the main lesson learned is stated in \cref{ch:conclusion}.

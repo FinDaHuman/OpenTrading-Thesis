@@ -17,14 +17,14 @@ Tool calling lets a model ask the program to run a function and read its result 
 The lesson is that computation belongs in a program and figures in a tool, and that the answer still has to be checked against them.
 
 For Problem~2, MemGPT let an agent manage its limited context as memory \parencite{packer2023memgpt}, and coding harnesses now keep memory across sessions \parencite{anthropicndmemory,openaindmemories}.
-Memory that the model must search fails when information spans sessions or changes: ChatGPT and Coze, two assistants with memory, overwrote or failed to record information from earlier sessions and answered only \qtyrange{25}{71}{\percent} of questions correctly even in a setting ten times shorter than the benchmark \parencite{wu2025longmemeval}.
+Memory that the model must search fails when information spans sessions or changes: ChatGPT and Coze, two assistants with memory, overwrote or failed to record information from earlier sessions and answered only \qtyrange{25}{71}{\percent} of questions correctly even in a setting ten times shorter than the full LongMemEval benchmark \parencite{wu2025longmemeval}.
 Over long histories, no memory method answered more than \qty{28}{\percent} of multi-hop questions whose stored facts had been replaced \parencite{hu2025memoryagentbench}.
 Models also use the middle of a long context poorly \parencite{liu2024lost}, so a rule given early in a long conversation is easily missed, and one given in an earlier session is not in the context at all.
 When the agent writes its own memory, text planted in a web page or a tool result can also become a rule \parencite{greshake2023injection}, so the lesson is that the investor's rules should reach the model from a store that the agent cannot write.
 
 For Problem~3, agent harnesses have become open platforms with agent loops and several agents \parencite{wang2025openhands}, and since November 2024 the Model Context Protocol has given tools a common way to reach them, so that a data source written once can serve many harnesses \parencite{anthropic2024introducing}.
 Its specification defines how a program offers tools and data \parencite{modelcontextprotocol2025specification} but prescribes no units or provenance for a result, and tool descriptions can carry hidden instructions \parencite{hou2026model}.
-Vietnamese firms report under Vietnamese Accounting Standards, which, as \textcite{nguyen2025finstat2sql} note, only partly converge with the International Financial Reporting Standards (IFRS), and among the studies reviewed only this one works on such statements, so the evidence on data comes from the documentation of the sources themselves (\cref{tab:systems}).
+Vietnamese firms report under Vietnamese Accounting Standards, which, as \textcite{nguyen2025finstat2sql} note, only partly converge with the International Financial Reporting Standards (IFRS), so the evidence on Vietnamese data comes mainly from the documentation of the sources themselves (\cref{tab:systems}).
 In finance, these lines of work met from 2024 in agents with tools, memory and several roles \parencite{zhang2024finagent,yu2024fincon,yang2024finrobot}, which \cref{sec:comparison} compares with general-purpose harnesses.
 The lesson is that one server should state for every result whether data is available, where it comes from and in which units.
 
@@ -61,11 +61,11 @@ Read by column, the table therefore shows the gaps stated with each problem in \
 
 \label{sec:justification}
 The architecture of OpenTrading follows from these gaps: the project addresses them with parts of OpenTrading that a general-purpose harness does not have, and the gap in evaluation of \cref{sec:problem} with its benchmark; \cref{sec:algorithm} separates these parts from the standard ones.
+A prompt can ask for cited figures but cannot check them, so part of these rules is moved into code.
 For the first gap, the harness instructs the model to run arithmetic as programs and compares the figures of an answer with the numbers in tool results (\cref{sec:figure-tracing}).
 For the second, it keeps the investor's entries in a memory that only the user can change and sends the current constraints with every request (\cref{sec:memory}).
 For the third, one data server collects the sources behind one envelope that states availability and provenance (\cref{sec:data,sec:envelope}).
 For the gap in evaluation, the benchmark compares three harnesses with the same model and data and reports token use, which drives the cost of model calls (\cref{sec:speed-cost}).
-A prompt can ask for cited figures but cannot check them, so part of these rules is moved into code.
 
 %% Evidence: E67.
 \begin{table}[tp]

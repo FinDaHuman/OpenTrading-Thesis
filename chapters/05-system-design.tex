@@ -17,7 +17,7 @@ The MCP client connects to opentrading-mcp and to any other MCP server, the memo
   \fignote{Note: dashed boxes are outside the harness. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
-The provider's interface only receives text and returns text and requests to call tools, so everything that the model sees in a request is put there by the harness.
+Everything that the model sees in a request is put there by the harness, since the provider's interface only exchanges text and tool calls (\cref{sec:overview}).
 \Cref{tab:request} lists what one request contains, in the order in which it is sent.
 The system part comes first and changes least, so that the provider can reuse the cached prefix of earlier requests; prompt assembly builds only this part, and the agent loop adds the conversation.
 \label{sec:model-layer}
@@ -54,7 +54,7 @@ Each tool of the data server declares whether it only reads data or also writes,
 A permanent permission is tied to the exact server, so a tool of the same name on another server needs the user's approval again.
 
 Every result of the data server arrives in the envelope of \cref{sec:envelope}, and the harness keeps it whole.
-The results of MCP tools are stored in full in a file during a session, so a figure can still be traced after old results have been removed from the conversation.
+The results of MCP tools are stored in full in a file during a session and can be read back with a tool, so a figure can still be traced after old results have been removed from the conversation.
 A result that contains numbers is also given an identifier, so that a chart is drawn from the stored numbers rather than from numbers copied by the model.
 When data is missing, the model therefore receives the reason as the server gave it, not an empty result.
 %% Evidence: E10, E34.
@@ -115,7 +115,7 @@ Before each turn, memory blocks of earlier turns are checked against the store a
 
 \label{sec:mcp-lifecycle}
 When OpenTrading calls a data tool, the server first checks the caller's access and limits.
-It reuses a recent answer to the same question where the market allows, and otherwise asks the provider; after repeated failures of a provider it stops calling it for a while.
+It reuses a recent answer to the same question while that answer is still current, and otherwise asks the provider; after repeated failures of a provider it stops calling it for a while.
 The result is cleaned by the rules of \cref{sec:data} and returned in the envelope of \cref{sec:envelope}.
 For OpenTrading this means that a failed source returns a clear reason quickly (step 7 of \cref{fig:question-flow}).
 
