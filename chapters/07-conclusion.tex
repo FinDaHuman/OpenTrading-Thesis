@@ -1,21 +1,21 @@
 %% Part VII, school Report #7. Budget: 1 page, no sections (supervisor, 10/12/2026).
 \chapter{Conclusion}\label{ch:conclusion}
 The project set out to build a harness for the financial research of Vietnamese retail investors and to measure whether the program around a model changes its answers.
-Its answer is OpenTrading \ThesisGet{otversion}, which moves part of the rules on figures from the prompt into code and keeps the investor's constraints where only the user can change them.
+The result is OpenTrading \ThesisGet{otversion}, which moves part of the rules on figures from the prompt into code and keeps the investor's constraints where only the user can change them.
 A separate data server, opentrading-mcp, gives the harness one way to reach Vietnamese and global market data and reports for each result whether data is available.
 The rules of the harness pass their automated tests, and a benchmark of 300 tasks compared the harness with OpenCode and DeepSeek Harness on the same model and data.
 
 In that benchmark OpenTrading was correct on 279 tasks, DeepSeek Harness on 266 and OpenCode on 245, and OpenTrading needed about half as many tokens for each correct answer (\cref{sec:rq-answers}).
 Most of this lead came from tasks whose rules had to survive into a later session, a setup that suited its memory store.
-The checks on figures could not be judged, because calculation and lookup tasks scored alike in all three harnesses and the stop gate was never triggered.
-The investor calls, scored over about three weeks of falling prices, suggest that no harness can supply foresight that the model lacks.
-For data, the envelope is in place, but without a recorded live contract check the objective was met only in part.
+The effect of the checks on figures could not be measured, because calculation and lookup tasks scored alike in all three harnesses and the stop gate was never triggered.
+The investor calls, scored over about three weeks of falling prices, suggest that none of the three harnesses could supply foresight that the model lacked.
+For data, the envelope was built, but with no recorded live contract check the objective was met only in part.
 %% Evidence: E18, E20, E45, E72, E75, E76, E83.
 
 The project makes three contributions: an open-source harness for research on Vietnamese equities under the Apache 2.0 licence, with no built-in tool that places orders; a market-data server under the MIT licence that reports a missing figure as missing; and a comparison of harnesses that held the model and the data fixed and reported token use next to accuracy.
 All three are public at the tag v0.5.0a (\cref{tab:repositories}).
 The main lesson for the group is that much of the effort of making an agent reliable lies outside the model, in what it is shown, what it may do and how its claims are checked.
-The scale of the evidence is modest, however, since the tasks were written by the group and each harness ran each task once with one model.
+The scale of the evidence is modest, however, since the group wrote the tasks and ran each only once, with one model.
 %% Evidence: E14, E53.
 
 Three directions follow from the limits of \cref{sec:rq-answers}.
