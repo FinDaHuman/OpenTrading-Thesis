@@ -134,7 +134,7 @@ Every save passes one text check, which refuses over-long text and text that has
 The model can at most end an answer with a suggestion card that opens the same form.
 A user who turns on automatic saving lets a card for a constraint or a presentation style be saved directly, but only when its rule is the user's own words of that turn.
 Constraints are read from the store at the start of every turn, read-only, and go to the main agent and every sub-agent.
-Presentation styles, theses and lessons reach the main agent only through the notebook (\texttt{Sổ ghi nhớ}), the optional part of memory that the user turns on.
+Presentation styles, theses and lessons reach the main agent only through the notebook (\emph{Sổ ghi nhớ}), the optional part of memory that the user turns on.
 The text of lessons and the details of theses reach the main agent only through the read-only tool \texttt{memory\_read}, which the model calls when it needs them.
 Before each turn, memory blocks of earlier turns are checked against the store and deleted entries are masked (step 2 of \cref{fig:question-flow}).
 %% Evidence: E48, E86.

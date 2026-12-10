@@ -8,7 +8,7 @@ The harness is judged on whether its figures and conclusions match the data; onl
 The three questions and their measures follow, and \cref{sec:rq-answers} answers them.
 \begin{description}
   \item[RQ1.~] Can a harness enforce in code, and not only ask in its prompt, that the figures of a financial answer come from tool results or from programs (problem~1) and that the investor's stored rules reach the model in every turn (problem~2)?
-  Measure: for each rule of \cref{sec:algorithm}, automated tests show whether the code behaves as designed (\cref{sec:testing}); the benchmark shows the effect on answers for memory and for refusal tasks (\cref{sec:validation}), while the effect of the stop gate and of figure tracing is not measured.
+  Measure: for each rule of \cref{sec:algorithm}, automated tests show whether the code behaves as designed (\cref{sec:testing}); the benchmark measures answers on memory and refusal tasks (\cref{sec:validation}), while the effect of the stop gate and of figure tracing is not measured.
   \item[RQ2.~] How should a market-data server return the results of many providers so that the agent knows the availability, the source and the time of each figure (problem~3)?
   Measure: whether every tool replies in one envelope that states them, checked by a contract check that calls the tools with live data and by a test of the stated units of price tools.
   \item[RQ3.~] With the same model and the same data, does OpenTrading answer more financial tasks correctly than two general-purpose harnesses, OpenCode and DeepSeek Harness, and with how many tokens?
@@ -23,7 +23,7 @@ For global context, it adds indices and commodities from Yahoo Finance, crypto-a
 All these sources are offered behind one interface, so the model calls each of them in the same way.
 
 The providers disagree on units, periods and dates.
-Even within one library, price bars are given in thousands of \enquote{đồng} and quotes in đồng \parencite{vnstockndtrading}, and a price read in the wrong unit is \num{1000} times too small or too large.
+Even within one library, price bars are given in thousands of đồng and quotes in đồng \parencite{vnstockndtrading}, and a price read in the wrong unit is \num{1000} times too small or too large.
 The data is therefore cleaned inside the server by four rules before the model reads it:
 \begin{enumerate}
   \item Results of price tools state the units of their numbers where the units have been checked.
@@ -136,7 +136,7 @@ This order is an instruction to the model, not a check in the code.
 Two rules target the main risk of a financial assistant, a confident answer with a wrong number \parencite{kang2023deficiency}.
 First, every figure on prices, volumes, financial statements or the economy must come from a tool result in the same conversation, and missing data must be named rather than estimated.
 Second, the model must not calculate in its head but run each calculation as a program.
-Views on the future must be given as scenarios, each with its assumptions, the conditions that would prove it wrong and a likelihood.
+A further rule asks that views on the future be given as scenarios, each with its assumptions, the conditions that would prove it wrong and a likelihood.
 The machine profile, used when another program reads the answer, drops the guidance on style and follows the answer format that the program gives.
 
 Calculation by program addresses the first cause of wrong figures \parencite{gao2023pal}.
@@ -184,7 +184,7 @@ A figure $x$, read without its sign and written with $d$ decimals, is traced whe
 \end{equation}
 Here $S$ is the set of numbers in the question, the memory and skills in use, the tool results, the outputs of shell commands and the earlier messages, and $K$ holds the scales of per cent, thousands, millions and billions.
 For example, a tool result of a net profit of \num{1234567} million đồng traces an answer of \enquote{1,234.6 billion đồng} with $k=10^{-3}$, and a P/E ratio of 12.34 traces an answer of 12.3 but not one of 12.4.
-The absolute value $\lvert s\rvert$ is used because Vietnamese answers often write the sign in words, as in \enquote{giảm 3,2\%} (a fall of \qty{3.2}{\percent}) for a change of $-3.2$; the cost is that a figure with the wrong sign is also traced, and one answer in the benchmark with a wrong sign was accepted by the check (\cref{sec:error-analysis}).
+The absolute value $\lvert s\rvert$ is used because Vietnamese answers often write the sign in words, as in \enquote{giảm 3,2\%} (a fall of \qty{3.2}{\percent}) for a change of $-3.2$; the cost is that a figure with the wrong sign is also traced, so an answer that gives $-0.61$ for a change of $+0.61$, as one benchmark answer did (\cref{sec:error-analysis}), would pass the check.
 A figure written with a dot, such as 16.800, means \num{16800} in Vietnamese notation but 16.8 in English notation, so it is traced if either reading is.
 Dates, plain whole numbers and figures on a line that the model marks as its own calculation are left out; this avoids false alarms on ratios worked out from fetched figures, but a figure marked wrongly is not checked.
 Because a false alarm can spoil a correct answer, untraced figures make the stop gate send an answer back only if no tool ran; if tools ran, they are only recorded.
@@ -209,11 +209,11 @@ A rule in memory steers the answers that follow, so if the agent could write mem
     \addlinespace[2pt]
     Presentation style & how answers should look & \num{1000} in total & main agent, every turn\\
     \addlinespace[2pt]
-    Investment thesis & view on one subject, its state, up to \num{8} invalidation conditions and a review date & \num{350} line; \num{160} per condition; \num{4000} detail & main agent: name in the index; line when the subject is in focus; detail through the read tool\\
+    Investment thesis & view on one subject, its state, up to \num{8} invalidation conditions and a review date & \num{350} per line; \num{160} per condition; \num{4000} detail & main agent: name in the index; line when the subject is in focus; detail through the read tool\\
     \addlinespace[2pt]
     Lesson & title, summary, exceptions, detail & \num{120} title; \num{320} summary; \num{320} exceptions; \num{4000} detail & main agent: title in the index; text through the read tool\\
     \addlinespace[2pt]
-    Decision & what was done and why, the expectation and what would change the user's mind & \num{120} action; \num{2000} each other part & never sent\\
+    Decision & what was done and why, the expectation and what would change the user's mind & \num{120} action; \num{2000} for each other part & never sent\\
     \bottomrule
   \end{tabularx}
   \fignote{Note: limits count characters after Unicode normalisation; presentation styles, theses and lessons are sent only when the user has turned on the notebook, the optional part of memory described in \cref{sec:memory-flow}; the read tool is \texttt{memory\_read}. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
@@ -294,7 +294,7 @@ The environment was set up to give no harness an advantage outside its design:
   \item Every harness saw the same data tools.
   OpenTrading also had its tool for reading the full stored result of an earlier data call (\cref{sec:architecture}) and, in memory tasks, its read-only memory tool.
   Its tool search was off, every command ran without approval inside a sandbox, and no reminders were sent after tool results.
-  Of its grounded mode, only the input check was on; its answer policy for financial figures was off.
+  Of its grounded mode, only the input check was on; its optional answer policy for financial figures, separate from the grounding rules of the prompt, was off.
 %% Evidence: E24, E32.
   \item The clock of every harness was set to the snapshot date, so that the snapshot looked current to each harness.
   \item Questions that a harness normally asks its user, such as a request for permission, were answered automatically in the same way.
