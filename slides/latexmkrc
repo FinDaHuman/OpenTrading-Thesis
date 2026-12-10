@@ -1,0 +1,12 @@
+# Slides for the defence. From this folder: latexmk
+#   ../build/slides/slides.pdf        to project and to submit
+#   ../build/slides/slides-notes.pdf  slides with the speaker notes (Vietnamese)
+$pdf_mode = 5;
+$xelatex = 'xelatex -interaction=nonstopmode -file-line-error -halt-on-error %O %S';
+$biber = 'biber %O %S';
+$out_dir = '../build/slides';
+$max_repeat = 6;
+@default_files = ('slides.tex', 'slides-notes.tex');
+ensure_path('TEXINPUTS', './theme//', './figures//', '../tex//', '../figures//');
+ensure_path('BIBINPUTS', '../references//');
+1;

@@ -1,0 +1,181 @@
+%% After the talk: references, then slides kept for questions.
+
+\begin{frame}[allowframebreaks]{References}
+  \printbibliography[heading=none]
+\end{frame}
+
+\begin{frame}{Backup: architecture of the harness}
+  \centering
+  \vskip-3mm\includegraphics[height=54mm]{harness-architecture}
+  \Foot{Figure 1 of the thesis. Dashed boxes lie outside the harness. Source: OpenTrading v0.5.0a \parencite{group2026opentrading}.}
+\end{frame}
+
+\begin{frame}[label=figures-backup]{Backup: figure tracing, example by example}
+  \vskip-2mm
+  {\fontsize{9}{11.5}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand\arraystretch{1.3}
+  \begin{tabular}{@{}p{40mm} p{28mm} p{16mm} p{50mm}@{}}
+    \Muted{The answer writes} & \Muted{Data read} & \Muted{Result} & \Muted{Why}\\
+    \midrule
+    ROE 23,1\,\% & 23.06 & \Ours{traced} & one decimal: gap 0.04, within 0.05\\
+    ROE 23,2\,\% & 23.06 & \textbf{untraced} & gap 0.14, more than 0.05\\
+    lợi nhuận 1.234,6 tỷ & 1\,234\,567 million & \Ours{traced} & $\times10^{-3}$: billions from millions\\
+    biên lợi nhuận 12,5\,\% & 0.125 & \Ours{traced} & $\times100$: a ratio as per cent\\
+    giảm 3,2\,\% & $-3.2$ & \Ours{traced} & sign in words; \enquote{tăng} would pass too\\
+    16.800 & 16.8 & \Ours{traced} & 16\,800 or 16.8: either reading\\
+    P/E 7,56 (tự tính) & -- & \Muted{skipped} & the model's own calculation\\
+    15 ngân hàng, 30/10/2026 & -- & \Muted{skipped} & counts and dates are not figures\\
+  \end{tabular}}
+  \Foot{Data read: question, memory, skills, tool results, shell outputs, earlier messages. Untraced \hyperlink{figures-main}{figures} send the answer back only if no tool ran and at least two, and half, are untraced; otherwise they are recorded.}
+  \note{Dự phòng cho câu hỏi về figure tracing (Tuấn). Code: src/core/loop/figures.ts, stop-gate.ts ở v0.5.0a.
+  \begin{itemize}
+    \item Dòng 1--2: dung sai là nửa đơn vị của chữ số cuối mà câu trả lời viết ra.
+    \item Dòng 3--4: thử các thang 1, phần trăm, nghìn, triệu, tỷ, vì tool trả tỷ lệ hoặc triệu còn câu trả lời viết phần trăm hoặc tỷ.
+    \item Dòng 5: lấy trị tuyệt đối vì tiếng Việt viết dấu bằng chữ; cái giá là số sai dấu vẫn qua (benchmark có một lỗi $-0{,}61$ thay vì $+0{,}61$).
+    \item Dòng 6: dấu chấm trong tiếng Việt là phân cách nghìn, trong JSON là dấu thập phân; giữ cả hai cách đọc.
+    \item Dòng 7--8: không kiểm các dòng model tự đánh dấu \enquote{tự tính}, số đếm (số nguyên không đơn vị), ngày và kỳ.
+    \item Không chứng minh số đúng: chỉ cho biết số đã được đọc ở đâu đó. (E27)
+  \end{itemize}}
+\end{frame}
+
+\begin{frame}[fragile]{Backup: getting arithmetic into the shell}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+    {\Small
+    \textbf{1 Instruction.} No mental arithmetic: each calculation is one shell command; the answer states the formula and inputs.\par\vskip3mm
+    \textbf{2 No friction.} Arithmetic-only commands run without asking, in every permission mode.\par\vskip3mm
+    \textbf{3 Input check.} Typed numbers must appear in the data read; if not, a note asks to check and rerun. It never blocks.\par\vskip3mm
+    \textbf{4 Answer check.} Shell outputs count as data read, so a computed figure traces.\par}
+    \column{0.04\textwidth}
+    \column{0.44\textwidth}
+    \Label{Price 45.600 đ and EPS 6.030 đ were read}
+{\fontsize{8}{10}\selectfont
+\begin{verbatim}
+awk 'BEGIN{printf "%.2f\n", 45600/6030}'
+7.56
+\end{verbatim}}
+    {\Small \enquote{P/E 7,56} in the answer traces to the output.}\par\vskip4mm
+    \Label{A zero dropped when copying}
+{\fontsize{8}{10}\selectfont
+\begin{verbatim}
+awk 'BEGIN{printf "%.2f\n", 4560/6030}'
+\end{verbatim}}
+    {\Small Note: \enquote{The number(s) 4560 \ldots{} do not appear in the data so far.}}
+  \end{columns}
+  \Foot{These steps make the shell the easy path and flag mistakes; they cannot force it, and the benchmark did not measure them.}
+  \note{Dự phòng cho câu hỏi \enquote{làm sao bắt model tính bằng shell} (Tuấn, Trung). Code v0.5.0a: prompts/tools.md, src/core/tools/shell/math.ts, src/core/loop/operands.ts.
+  \begin{itemize}
+    \item Chỉ dẫn: không tính nhẩm; mỗi phép tính là một lệnh shell chỉ gồm phép tính; nếu lệnh không chạy được thì tính từ đúng số của tool và ghi \enquote{tự tính}.
+    \item Không vướng: lệnh số học (awk, hoặc PowerShell trên Windows) theo ngữ pháp chặt, không vòng lặp, pipe, file; tối đa 8.000 ký tự, 60 câu lệnh; chạy không cần hỏi ở mọi chế độ quyền.
+    \item Kiểm đầu vào: mỗi số gõ vào lệnh phải có trong dữ liệu đã đọc (cho phép đổi đơn vị) hoặc là hằng số thường gặp (1, 100, 252, 365); nếu không, gửi một lời nhắc sau lệnh, không chặn. Lời nhắc chỉ gửi ở nơi provider nhận nhắc nhở sau kết quả tool.
+    \item Ví dụ: P/E = 45.600 / 6.030 = 7,56 (số trong video demo). (E25, E27)
+  \end{itemize}}
+\end{frame}
+
+\begin{frame}{Backup: scoring and the sign test}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \Label{A trial is correct only if}
+    {\Small
+    1.\ the judge accepts it against the correct answer\par\vskip1.5mm
+    2.\ every requested number is within the task's tolerance\par\vskip1.5mm
+    3.\ a task whose answer is a refusal receives no number\par\vskip1.5mm
+    4.\ a manual review does not reject it\par\vskip3mm
+    \Muted{Judge checked on 200 controlled answers: $\kappa = 1.0$ \parencite{cohen1960coefficient}}}
+    \column{0.06\textwidth}
+    \column{0.46\textwidth}
+    \Label{Accuracy and exact sign test}
+    \[ \hat p_a=\frac{1}{|T|}\sum_{t\in T} y_{a,t} \]
+    \[ p=\min\Bigl(1,\;2\sum_{k=0}^{\min(w,l)}\binom{n}{k}2^{-n}\Bigr),\quad n=w+l \]
+    {\Small\Muted{$w$: tasks only OpenTrading got right; $l$: the reverse \parencite{dixon1946sign}}}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup: the stop gate}
+  \relax
+  {\fontsize{10}{13}\selectfont
+  \renewcommand\arraystretch{1.4}
+  \begin{tabular}{@{}p{30mm} p{62mm} p{40mm}@{}}
+    \Muted{Case} & \Muted{Sign in the last step} & \Muted{The model is asked to}\\
+    \midrule
+    Broken call & a malformed call, or a call written as text & call again, or answer\\
+    Cut answer & cut at the output limit & continue\\
+    No answer & no text, a draft, only a plan, a repeat & answer, or fetch data\\
+    \Ours{Untraced figures} & figures given as fetched data, no tool ran & fetch the data first\\
+  \end{tabular}}
+  \vskip6mm
+  {\Small Rules in code, no second model; at most 2 + 3 recoveries per turn. In the benchmark the gate never acted.}
+  \Foot{Designed by the group after reports that agents declare work finished too early \parencite{anthropic2025harnesses}.}
+\end{frame}
+
+\begin{frame}{Backup: kinds of memory entry}
+  \relax
+  {\fontsize{10}{13}\selectfont
+  \renewcommand\arraystretch{1.4}
+  \begin{tabular}{@{}p{34mm} p{50mm} p{50mm}@{}}
+    \Muted{Kind} & \Muted{Holds} & \Muted{Sent to}\\
+    \midrule
+    Constraint & a rule, at most 200 characters & every agent, every turn, never cut\\
+    Presentation style & how answers should look & main agent, notebook on\\
+    Investment thesis & a view and what would prove it wrong & main agent, when the subject is in focus\\
+    Lesson & title, summary, exceptions & main agent, through the read tool\\
+    Decision & what was done and why & never sent\\
+  \end{tabular}}
+  \vskip6mm
+  {\Small Constraints apply even when the user asks to ignore memory; a request in the turn overrides only styles, theses and lessons.}
+\end{frame}
+
+\begin{frame}{Backup: team and milestones}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\textwidth}
+    \Label{Work packages}
+    {\Small
+    Harness core, interface, releases \Muted{\textperiodcentered{} Tuấn}\par\vskip1.5mm
+    Memory \Muted{\textperiodcentered{} Hiếu}\par\vskip1.5mm
+    Data server, benchmark \Muted{\textperiodcentered{} Long (leader)}\par\vskip1.5mm
+    QA, CI, system prompts \Muted{\textperiodcentered{} Trung}\par\vskip3mm
+    \Muted{Every change through a pull request with one approval and tests on Ubuntu and Windows}}
+    \column{0.06\textwidth}
+    \column{0.46\textwidth}
+    \Label{Milestones (2026)}
+    {\Small
+    Week 4 \quad Demo I\par\vskip1.5mm
+    Week 7 \quad first public release, 0.2.1\par\vskip1.5mm
+    Week 12 \quad v0.5.0a; benchmark of 300 tasks\par\vskip1.5mm
+    Week 13 \quad Review 1.1 with the faculty\par\vskip1.5mm
+    Week 16 \quad first defence}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup: reliability and speed}
+  \relax
+  {\fontsize{10}{13}\selectfont
+  \renewcommand\arraystretch{1.35}
+  \begin{tabular}{@{}p{62mm} r r r@{}}
+    & \Muted{OpenTrading} & \Muted{OpenCode} & \Muted{DeepSeek H.}\\
+    \midrule
+    Trials without an answer & 1 & 6 & 6\\
+    False refusals, of 289 answerable & 0 & 10 & 0\\
+    Numbers given where data does not exist, of 11 & 0 & 0 & 0\\
+    Time per trial, median / 90th percentile (s) & 36 / 97 & 47 / 300 & 31 / 228\\
+    Model requests per trial, mean & 3.8 & 6.8 & 7.2\\
+    Median time on lookups (s) & 29 & 17 & 18\\
+  \end{tabular}}
+  \Foot{OpenTrading's one trial without an answer ended with a provider error.}
+\end{frame}
+
+\begin{frame}{Backup: limits of the benchmark}
+  \relax
+  {\Small
+  \begin{enumerate}
+    \setlength{\itemsep}{1.5mm}
+    \item Every task ran once in each harness
+    \item One model, DeepSeek V4.1 Flash
+    \item Tasks, correct answers and grading rules written by the group
+    \item The memory setup suits OpenTrading: the other two recovered rules from earlier sessions and got none in their instruction files
+    \item Infrastructure failures were rerun and unreadable judge replies re-judged after the results were seen, with the same rule for all
+    \item Investor tasks cover one falling market over three weeks
+    \item The judge was checked only on clearly right and clearly wrong answers
+  \end{enumerate}}
+\end{frame}
