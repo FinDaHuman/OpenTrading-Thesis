@@ -1,6 +1,7 @@
 %% fptharvard.cbx -- in-text citations of the Curtin Harvard guide.
 \ProvidesFile{fptharvard.cbx}[2026/11/25 v1.0 Harvard (Curtin) citation style]
 \RequireCitationStyle{authoryear-comp}
+\RequirePackage{xpatch}
 % authoryear.cbx turns uniquename and uniquelist on, which would print "(Qin, Y., Hu, S. et al. 2024)";
 % the guide adds initials when cited authors share a family name, (Hamilton, C.L. 1994), and shows them only
 % for the author named first: (Leeder et al. 1996), (Madden & Hogan, 1997)
@@ -35,4 +36,33 @@
        \ifnumequal{\value{listcount}}{\value{liststop}}{\global\fpt@nocommatrue}{}}}%
   \ifboolexpr{test {\ifnumequal{\value{listcount}}{\value{liststop}}} and test \ifmorenames}{\global\fpt@nocommatrue}{}%
   \usebibmacro{name:andothers}}
+% hyperlink: the whole "Name Year" opens the reference, not only the year (biblatex links only the year)
+\newcommand*{\fpt@citelink}[1]{\printtext[bibhyperref]{\DeclareFieldAlias{bibhyperref}{default}#1}}
+\renewbibmacro*{cite}{%
+  \iffieldundef{shorthand}
+    {\ifboolexpr{test {\ifnameundef{labelname}}
+                 or test {\iffieldundef{labelyear}}}
+       {\fpt@citelink{\usebibmacro{cite:label}%
+          \setunit{\printdelim{nonameyeardelim}}%
+          \usebibmacro{cite:labeldate+extradate}}%
+        \usebibmacro{cite:reinit}}
+       {\iffieldequals{namehash}{\cbx@lasthash}
+          {\ifboolexpr{test {\iffieldequals{labelyear}{\cbx@lastyear}}
+                       and (test {\ifnumequal{\value{multicitecount}}{0}}
+                            or test {\iffieldundef{postnote}})}
+             {\setunit{\addcomma}%
+              \usebibmacro{cite:extradate}}
+             {\setunit{\compcitedelim}%
+              \usebibmacro{cite:labeldate+extradate}%
+              \savefield{labelyear}{\cbx@lastyear}}}
+          {\fpt@citelink{\printnames{labelname}%
+             \setunit{\printdelim{nameyeardelim}}%
+             \usebibmacro{cite:labeldate+extradate}}%
+           \savefield{namehash}{\cbx@lasthash}%
+           \savefield{labelyear}{\cbx@lastyear}}}}
+    {\usebibmacro{cite:shorthand}%
+     \usebibmacro{cite:reinit}}%
+  \setunit{\multicitedelim}}
+% textcite: Yang et al. (2024) -- the name links too; the year keeps its own link
+\xpatchbibmacro{textcite}{\printnames{labelname}}{\printtext[bibhyperref]{\printnames{labelname}}}{}{\PackageError{fptharvard}{textcite patch failed}{}}
 \endinput
