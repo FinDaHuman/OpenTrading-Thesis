@@ -1,4 +1,5 @@
 %% Part I, school Report #1. Grading: 10% on-going, 5% defence. Budget: 3 pages.
+%% Order follows the supervisor's review of 10/12/2026: context, problems and gaps, hypothesis, objectives, scope.
 \chapter{Project Introduction}\label{ch:introduction}
 
 \section{Overview}\label{sec:overview}
@@ -8,78 +9,71 @@ OpenTrading is an agent harness for financial analysis and market research on Vi
 A harness is the program around a large language model (LLM) that decides what the model sees, which tools it may call and when its answer counts as finished.
 The model provider's interface only returns text and requests to call tools; the harness runs those tools, returns their results and applies its rules to the answer.
 The group does not train a model; the user connects a model from a provider of their choice.
-The project delivers three products:
-\begin{enumerate}
-  \item OpenTrading, the harness: a terminal program with the agent loop, the tools and the checks on figures;
-  \item opentrading-mcp, a market-data server that offers its tools through the Model Context Protocol (MCP), an open standard for connecting models to tools and data \parencite{anthropic2024introducing};
-  \item opentrading-benchmark, a comparison of OpenTrading with two general-purpose harnesses on the same model and data.
-\end{enumerate}
+
+The project delivers three products.
+OpenTrading itself is a terminal program with the agent loop, the tools and the checks on figures.
+Its data server, opentrading-mcp, offers market-data tools through the Model Context Protocol (MCP), an open standard for connecting models to tools and data \parencite{anthropic2024introducing}.
+Its benchmark, opentrading-benchmark, compares OpenTrading with two general-purpose harnesses on the same model and data.
 The report covers the management of the work (\cref{ch:management}), existing systems (\cref{ch:existing}), the methods (\cref{ch:methodology}), the design (\cref{ch:design}), the results (\cref{ch:results}) and the conclusion (\cref{ch:conclusion}).
 
 \section{Project Background}\label{sec:background}
 The project belongs to the field of artificial intelligence (AI) applied to finance, and within it to the niche of LLM agents for financial research.
-The need is large in Vietnam: at the end of November 2026 domestic investors held about 14.6 million securities trading accounts, almost all of them individual \parencite{thuhuong2026accounts}.
+The need is large in Vietnam: at the end of November 2026 domestic investors held more than 14.6 million securities trading accounts, almost all of them individual \parencite{thuhuong2026accounts}.
 A retail investor who studies a company collects prices, statements and news from several platforms, computes ratios from them and applies screening rules that change over weeks.
+Each step of this work can go wrong: a figure can be misread or miscalculated, a rule set weeks earlier can be forgotten, and a source can be unavailable or use another unit.
 
 LLM agents could take on this work, because they plan, call tools and read their results in a loop \parencite{xi2025rise,sapkota2026agents}, and work on agents for finance has moved from models adapted to financial text \parencite{li2023large} to agents with tools and memory \parencite{ding2026large}.
 The technology trend that the project follows is the agent harness: research on software engineering agents showed that the program around the model changes what the same model achieves \parencite{yang2024sweagent}, and MCP lets one data server serve any harness that implements an MCP client \parencite{anthropic2024introducing}.
 In this report, a general-purpose harness is one not built for finance; most such harnesses, OpenCode among them, were designed for software work.
-Each step of the investor's work meets one of the problems that \cref{sec:problem} states: the figures, the rules kept across sessions and the data.
-
-\section{Project Objective}\label{sec:objective}
-The project is a learning project: its aim is to design and build a harness for financial research and to measure it, not to produce a system that outperforms commercial products.
-It has three objectives, ordered by weight: the first two answer the problems of \cref{sec:problem}, and the third tests the hypothesis stated there.
-\begin{enumerate}
-  \item Harness (main objective, problems 1 and 2): build a harness whose answers take their figures from tool results, whose arithmetic runs as programs, and whose memory keeps the investor's rules across sessions under the user's control.
-  Measure: automated tests of the rules of the harness (\cref{sec:testing}), and the memory and reliability results of the benchmark (\cref{ch:results}).
-  \item Data (problem~3): build one market-data server for Vietnamese and selected global data whose results state their availability, provenance and, where checked, their units.
-  Measure: tool results follow one envelope, checked by a contract check that calls the tools of the server.
-  \item Evaluation: compare the harness with two general-purpose harnesses on the same model and data.
-  Measure: accuracy on the same tasks, an exact sign test on the differences, and time and token use.
-\end{enumerate}
+The project lies where these lines meet: a harness for the financial research of Vietnamese retail investors.
+Each step of the investor's work meets one of the three problems that \cref{sec:problem} states, and \cref{ch:existing} reviews how existing work addresses each of them.
 
 \section{Problem Statement}\label{sec:problem}
-The investor's work of \cref{sec:background} meets three problems; \cref{ch:existing} reviews how existing work addresses each of them.
-
 \textbf{Problem~1: wrong figures.}
 A financial answer is only useful if its figures are right, and LLMs produce wrong figures in two ways.
-First, they make arithmetic errors, because they write digits as text rather than compute them \parencite{gao2023pal}: a model may judge 9.11 larger than 9.9 \parencite{yang2025numbercookbook}, and on FinanceMATH, a benchmark of financial calculations, GPT-4o reached \qty{60.9}{\percent} accuracy against an estimated \qty{92}{\percent} for human experts \parencite{zhao2024financemath}.
-Second, they state figures that no source supports, a form of hallucination \parencite{huang2025hallucination}: even with retrieval from a vector store shared over company filings, GPT-4-Turbo answered 20 of 150 questions incorrectly and failed to answer 101 \parencite{islam2023financebench}.
-An investor who acts on such a figure can lose money, and general-purpose harnesses give the model tools without checking that the figures of its answer come from them (\cref{sec:comparison}).
+First, they make arithmetic errors, because they write digits as text rather than compute them \parencite{gao2023pal}: a model may judge 9.11 larger than 9.9 \parencite{yang2025numbercookbook}, and on a benchmark of financial calculations a strong model stayed well below human experts \parencite{zhao2024financemath}.
+Second, they state figures that no source supports, a form of hallucination \parencite{huang2025hallucination}, and even retrieval over company filings left most questions unanswered or answered wrongly \parencite{islam2023financebench}; \cref{tab:key-studies} gives the figures of these studies.
+An investor who acts on such a figure can lose money.
+Yet among the systems reviewed in \cref{sec:comparison}, none documents a check of whether the figures of a final answer came from tool results, and financial agents aim at trading returns instead.
 
 \textbf{Problem~2: no memory designed for an investor.}
 An investor keeps their own constraints, such as screening rules, together with views on companies, lessons and decisions, and revises them over weeks.
 An assistant must therefore apply the current constraints in later sessions and recall the views and lessons that bear on a question.
-Language models do this poorly: in zero-shot settings, most models followed a user's stated preferences in fewer than \qty{10}{\percent} of cases after only ten turns \parencite{zhao2025prefeval}.
+Language models do this poorly: without special prompting, most models soon stopped following a user's stated preferences in a conversation \parencite{zhao2025prefeval}.
 In finance the failure carries risk, because an LLM advisor that captured preferences wrongly could steer investors towards unsuitable assets \parencite{takayanagi2025advisors}.
-Existing harnesses keep memory for software work or let the agent write it (\cref{sec:comparison}).
+Existing harnesses keep instruction files that the user writes for code, or notes written by the agent, and financial agents write their own memory for trading; none of the systems reviewed documents a memory that the agent cannot write and whose entries are designed for an investor's research, such as constraints, theses, lessons and decisions (\cref{sec:comparison}).
 
 \textbf{Problem~3: scattered Vietnamese market data.}
 Vietnamese market data is spread over several platforms with their own access rules and units.
 The vnstock library reaches several providers through separate modules, and free users may use only some of them \parencite{vnstockndarchitecture}; broker interfaces such as SSI FastConnect and DNSE OpenAPI require registration and keys \parencite{ssindfastconnect,dnsendopenapi}, and Vietstock grants access to its data interface on request \parencite{vietstockndatafeed}.
-Units differ even within one library: price bars are given in thousands of đồng and quotes in đồng \parencite{vnstockndtrading}.
-An agent that reads these sources directly may mix units, and one that cannot tell a failed source from an empty result may report missing data as fact; the group met such a failure when a library it used was switched off (\cref{sec:risk}).
-No system reviewed offers these sources to an agent through one interface (\cref{sec:comparison}).
+Units can differ even within one library \parencite{vnstockndtrading}, so an agent that reads these sources directly may mix them.
+An agent that cannot tell a failed source from an empty result may also report missing data as fact, and the group met such a failure when a library it used was switched off (\cref{sec:risk}).
+The review found only one study on Vietnamese financial statements (\cref{sec:studies}), and no system reviewed offers these sources to an agent through one interface (\cref{sec:comparison}).
 
 All three problems can be reduced in the system around the model, without changing the model itself.
 The project therefore tests the hypothesis that, with the same model and the same data tools, a harness which takes figures from tools, computes by program and keeps the investor's rules in user-controlled memory gives more reliable financial answers than a general-purpose harness.
-For the third problem, it builds one data server whose results state their availability and provenance, and checks that envelope on the tools of the server rather than in the comparison.
+Whether the program around the model matters in this way is rarely measured, because benchmarks of agents usually compare models rather than harnesses \parencite{liu2024agentbench} and rarely report cost \parencite{kapoor2024agents}.
+For the third problem, the project builds one data server whose results state their availability and provenance, and checks that envelope on the tools of the server rather than in the comparison.
 
-\section{Significance of the Project}\label{sec:significance}
-The project has scientific and practical significance.
-Scientifically, it compares three harnesses with the same model and the same data snapshot (\cref{sec:validation}), so that differences in their answers come from the harnesses or from run-to-run variation, not from the model or the data.
-Practically, it gives Vietnamese retail investors an open-source research assistant whose figures can be checked against their sources.
-The assistant is released under the Apache 2.0 licence and can be used with free model tiers within their daily request limits (\cref{sec:risk}).
+\section{Project Objective}\label{sec:objective}
+The project is a learning project: its aim is to design and build a harness for financial research and to measure it, not to produce a system that outperforms commercial products.
+It has three objectives, ordered by weight: the first two answer the problems of \cref{sec:problem}, and the third tests the hypothesis stated there.
+The main objective, for problems 1 and 2, is a harness whose answers take their figures from tool results, whose arithmetic runs as programs, and whose memory keeps the investor's rules across sessions under the user's control.
+It is measured by automated tests of the rules of the harness (\cref{sec:testing}) and by the memory and reliability results of the benchmark (\cref{ch:results}).
+
+The second objective, for problem~3, is one market-data server for Vietnamese and selected global data whose results state their availability, provenance and, where checked, their units.
+It is measured by whether tool results follow one envelope, checked by a contract check that calls the tools of the server.
+The third objective is to compare the harness with two general-purpose harnesses on the same model and data.
+It is measured by accuracy on the same tasks, an exact sign test on the differences, and time and token use.
 
 \section{Project Scope \& Limitations}\label{sec:scope}
 The project covers a research assistant that runs in a terminal for one user on one machine and analyses Vietnamese equities, with selected global market and macroeconomic data.
 Its tools only read data unless the user allows more, and no built-in tool can place an order.
 It does not manage portfolios, train models or serve many users.
 When asked, it may give a buy, hold or sell recommendation from the figures of its tools, and the user decides (\cref{sec:ethics}).
-It has three limitations:
-\begin{enumerate}
-  \item it depends on external data providers and on a data server hosted on a free plan, so when a provider or the server is unavailable, the tools that rely on it return no data;
-  \item it does not include a model: the user supplies the key of a model provider, and a free tier allows as few as 20 requests per day (\cref{tab:risks}), enough for only a few questions;
-  \item each harness ran every benchmark task only once and with one model, so the results do not show how stable the answers are across runs or models.
-\end{enumerate}
-%% Evidence: E14, E37; quota: E54--E56, E58 (tab:risks).
+
+The project has two limitations of scope.
+First, it depends on external data providers and on a data server hosted on a free plan, so when a provider or the server is unavailable, the tools that rely on it return no data.
+Second, it does not include a model: the user supplies the key of a model provider, and a free tier allows as few as 20 requests per day (\cref{tab:risks}), enough for only a few questions.
+The limits of the evaluation itself are given with its results (\cref{ch:results}).
+%% Evidence: quota: E54--E56, E58 (tab:risks).
