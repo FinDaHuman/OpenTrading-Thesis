@@ -6,7 +6,7 @@ T = trường (AIP491), G = giáo viên (CS-Thesis Template, Harvard guide, file
 |---|---|---|---|---|
 | 1 | Bìa: FPT University, tên, nhóm, thành viên, GVHD, mã đề tài, Hanoi và ngày (bìa trường rút gọn; nhóm chốt 09/12/2026 gộp hai bìa thành một) | T | `\ThesisCover` | duyệt PR; bìa gốc: replica 14/14 |
 | 2 | Trang tiêu đề: loại báo cáo, câu nộp luận văn, bằng, cơ sở, ngày (đưa vào bìa; trang riêng đã bỏ ngày 09/12/2026) | G | `\ThesisCover` | duyệt PR; trang gốc: replica 77/77 |
-| 3 | Project Specification | G | `frontmatter/specification.tex` | duyệt PR |
+| 3 | Project Specification: bỏ theo quyết định của nhóm (10/12/2026), vì trùng nội dung với Abstract và Phần I | G | (không còn) | duyệt PR |
 | 4 | Abstract | G | `frontmatter/abstract.tex` | duyệt PR |
 | 5 | Table of Contents | T, G | `\TableOfContents` | replica |
 | 6 | Acknowledgement; Definition and Acronyms; List of tables; List of figures | T | `frontmatter/` | duyệt PR |
