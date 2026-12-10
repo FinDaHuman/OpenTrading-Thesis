@@ -5,6 +5,11 @@
 \label{sec:roles}
 %% Evidence: E74, E79.
 The team has four members and one supervisor; each member works on the areas listed in \cref{tab:roles} and writes and defends their own parts of this report.
+\label{sec:communication}
+For communication, the group met the supervisor every Thursday, with all four members present, and the supervisor's feedback was recorded in the weekly minutes.
+Two demonstrations, in weeks 4 and 7, showed the working product to the supervisor, and between meetings members discussed each change in writing in its pull request (PR) on GitHub.
+%% Evidence: E62.
+From week 10, tasks were also tracked as GitHub issues, so that each decision sits next to the change it affects.
 
 \begin{table}[H]
   \centering
@@ -22,18 +27,15 @@ The team has four members and one supervisor; each member works on the areas lis
   \fignote{Source: the split of work agreed by the members; merged pull requests and test reports on issues in the group's repositories.}
 \end{table}
 
-\label{sec:communication}
-For communication, the group met the supervisor every Thursday, with all four members present, and the supervisor's feedback was recorded in the weekly minutes.
-Two demonstrations, in weeks 4 and 7, showed the working product to the supervisor, and between meetings members discussed each change in writing in its pull request (PR) on GitHub.
-%% Evidence: E62.
-From week 10, tasks were also tracked as GitHub issues, so that each decision sits next to the change it affects.
-
 \section{Project Management Approach}\label{sec:approach}
 \label{sec:wbs}
 This section covers the work breakdown structure (WBS), risk, quality, budget, change management and closure.
 \Cref{tab:wbs} breaks the project into six work packages, and \cref{tab:milestones} places their milestones in time.
 Each package except the report has one lead, who coordinates it; members also contribute to packages that they do not lead, as \cref{tab:roles} shows.
 The harness depends on the data server only through the Model Context Protocol, which let the two be developed and tested separately.
+\label{sec:risk}
+%% Evidence: E62.
+For risk management, the group tracked risks from week 10 as GitHub issues with a priority label from P0 (critical) to P3 (low), and \cref{tab:risks} lists the risks that occurred or became pressing during the project, most of them from outside the group, with the response to each.
 
 \begin{table}[htb]
   \centering
@@ -74,11 +76,6 @@ The harness depends on the data server only through the Model Context Protocol, 
   \fignote{Note: the weekly plan is given in the separate time plan. Source: the group's time plan and minutes; review schedule of the university; release page of OpenTrading.}
 \end{table}
 
-\label{sec:risk}
-%% Evidence: E62.
-For risk management, the group tracked risks from week 10 as GitHub issues with a priority label from P0 (critical) to P3 (low).
-\Cref{tab:risks} lists the risks that occurred or became pressing during the project, most of them from outside the group, and the response to each.
-
 %% Evidence: E54--E56, E58.
 \begin{table}[H]
   \centering
@@ -97,7 +94,7 @@ For risk management, the group tracked risks from week 10 as GitHub issues with 
 \end{table}
 
 \label{sec:quality}
-For quality management, every change to the harness goes through a PR; only four early commits of the first scaffold were pushed directly.
+For quality management, every change to the harness goes through a PR; only four early commits were pushed directly.
 %% Evidence: E81.
 Each PR runs a type check and tests on Ubuntu and Windows, shell tests on macOS and Linux, a build check and a secret scan for known key patterns.
 Releases also run installer checks on three operating systems.
@@ -121,4 +118,4 @@ For change management, larger decisions are written down as short decision recor
 Changes to the benchmark plan after it was fixed are recorded as amendments, apart from the grading corrections of \cref{sec:bench-scoring}, so that planned and later analyses stay apart.
 \label{sec:closure}
 At closure, each version of the product ends with a tagged release and its release notes (\cref{sec:release}).
-After Review 1.1 the group revised this report following the board's feedback, and the project closes with the first defence; lessons learned are in \cref{sec:reflection}.
+After Review 1.1 the group revised this report following the board's feedback, and the project closes with the first defence; the main lesson learned is stated in \cref{ch:conclusion}.

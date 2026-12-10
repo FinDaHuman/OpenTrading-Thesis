@@ -1,45 +1,25 @@
-%% Part VII, school Report #7. Budget: 1.5 pages.
+%% Part VII, school Report #7. Budget: 1 page, no sections (supervisor, 10/12/2026).
 \chapter{Conclusion}\label{ch:conclusion}
+The project set out to build a harness for the financial research of Vietnamese retail investors and to measure whether the program around a model changes its answers.
+The result is OpenTrading \ThesisGet{otversion}, which moves part of the rules on figures from the prompt into code and keeps the investor's constraints where only the user can change them.
+A separate data server, opentrading-mcp, gives the harness one way to reach Vietnamese and global market data and reports for each result whether data is available.
+The rules of the harness pass their automated tests, and a benchmark of 300 tasks compared the harness with OpenCode and DeepSeek Harness on the same model and data.
 
-\section{Summary of Findings}\label{sec:summary}
-The project built OpenTrading \ThesisGet{otversion}, a harness for financial research on Vietnamese equities, and compared it with two general-purpose harnesses; its findings follow the three problems of \cref{sec:problem}.
+In that benchmark OpenTrading was correct on 279 tasks, DeepSeek Harness on 266 and OpenCode on 245, and OpenTrading needed about half as many tokens for each correct answer (\cref{sec:rq-answers}).
+Most of this lead came from tasks whose rules had to survive into a later session, a setup that suited its memory store.
+The effect of the checks on figures could not be measured, because calculation and lookup tasks scored alike in all three harnesses and the stop gate was never triggered.
+The investor calls, scored over about three weeks of falling prices, suggest that none of the three harnesses could supply foresight that the model lacked.
+For data, the envelope was built, but with no recorded live contract check the objective was met only in part.
+%% Evidence: E18, E20, E45, E72, E75, E76, E83.
 
-For wrong figures (problem~1), the harness instructs the model to take figures from tool results and to run arithmetic as programs, and it traces the figures of each answer to the numbers that the model has read; these parts pass their automated tests.
-The benchmark did not measure their effect: calculation and lookup tasks did not separate the harnesses, no harness gave a number where the data does not exist, and the stop gate never acted.
+The project makes three contributions: an open-source harness for research on Vietnamese equities under the Apache 2.0 licence, with no built-in tool that places orders; a market-data server under the MIT licence that reports a missing figure as missing; and a comparison of harnesses that held the model and the data fixed and reported token use next to accuracy.
+All three are public at the tag v0.5.0a (\cref{tab:repositories}).
+The main lesson for the group is that much of the effort of making an agent reliable lies outside the model, in what it is shown, what it may do and how its claims are checked.
+The scale of the evidence is modest, however, since the group wrote the tasks and ran each only once, with one model.
+%% Evidence: E14, E53.
 
-For the investor's memory (problem~2), the benchmark measured the path of constraints, the only kind of entry that its tasks stored.
-OpenTrading answered 58 of the 59 memory tasks correctly, against 50 for DeepSeek Harness and 30 for OpenCode, and all 46 tasks in which a rule had to outlast its session.
-These tasks were written by the group.
-
-For scattered Vietnamese data (problem~3), one data server collects the providers behind 175 tools whose results state their availability, source and time.
-Units are stated only for the checked price tools, and the live contract check has no recorded run, so the second objective was met in part.
-
-Overall, OpenTrading answered 279 of 300 tasks correctly, against 266 for DeepSeek Harness and 245 for OpenCode, with differences significant at the \qty{5}{\percent} level in an exact sign test, and used about half the tokens per correct answer.
-The harness changed the answers most where the task needed information that the model cannot recover from the data; on buy, hold or sell calls none of the three did better than always answering \enquote{sell}.
-%% Evidence: E11, E12, E13, E39, E45, E72, E75, E83, E87.
-
-\section{Contributions and Reflections on the Project}\label{sec:contributions}
-The project makes three contributions.
-\begin{enumerate}
-  \item An open-source harness for research on Vietnamese equities, released under the Apache 2.0 licence (\cref{sec:algorithm}).
-  It asks the model to take each figure from a tool result, traces the figures of its answers, has no built-in tool that places orders and keeps a memory that only the user can change.
-  \item A market-data server, released under the MIT licence, that collects Vietnamese and global sources behind one envelope, so that a missing figure is reported as missing (\cref{sec:tool-exposure}).
-  \item A comparison of three harnesses on financial tasks that held the model and the data fixed and reported token use next to accuracy (\cref{sec:validation}).
-\end{enumerate}
-%% Evidence: E53.
-
-\label{sec:reflection}
-The group drew three lessons from the project.
-First, much of the effort of making an agent reliable lies outside the model: in what it is shown, what it may do and how its claims are checked.
-Second, tests show that a rule behaves as designed, while a benchmark is needed to show whether the answers improve; the stop gate passed its tests but never acted in the benchmark, so its effect is still unknown.
-Third, data sources fail more often than expected, so reporting a failure as a failure is part of the design (\cref{sec:risk}).
-
-\section{Limitations and Future Work}\label{sec:future}
-The limits of the benchmark (\cref{sec:threats}) mean that the figures describe this run rather than a stable ranking, and that the memory result holds for tasks of this kind rather than for memory in general; the scope of the project adds further limits (\cref{sec:scope}).
-Beyond the recommendations of \cref{sec:recommendations}, three directions follow.
-\begin{enumerate}
-  \item Run a second task set kept apart from development with more than one model, to show whether the ranking holds.
-  \item Have people grade a sample of the answers, to show how far the judge can be trusted.
-  \item Study real users, to test memory where rules change over weeks.
-\end{enumerate}
+Three directions follow from the limits of \cref{sec:rq-answers}.
+A second task set kept apart from development and run with more than one model would show whether the ranking holds.
+People grading a sample of the answers would show how far the judge can be trusted, and a study with real users would test memory where rules change over weeks.
+Inside the harness, the next step is to let figure tracing act on every turn once its false alarms in real use are known (\cref{sec:recommendations}).
 %% Evidence: E09.
