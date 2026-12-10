@@ -81,7 +81,7 @@ A long task can be handed to sub-agents, which receive a form with the purpose, 
     Skills & Claude Code \parencite{anthropicndskills} & Written methods of analysis, 13 of them for sectors of the Vietnamese economy & 3\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: problems 1 to 3 are wrong figures, memory for the investor and scattered Vietnamese data.}
+  \fignote{Note: problems 1 to 3 are wrong figures, memory for the investor and scattered Vietnamese data. Source: the cited works; OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{table}
 %% Evidence: E12, E23--E29, E44.
 
@@ -140,7 +140,7 @@ Two kinds of calculation therefore exist: technical indicators and statistics ar
 %% Evidence: E25, E27.
 
 An agent may declare its work finished before it is done \parencite{anthropic2025harnesses}, and likewise a model that stops calling tools has not always answered.
-The stop gate checks the last step of a turn with rules in code, without a second model, and has the ten cases of \cref{tab:stop-gate}.
+The stop gate checks the last step of a turn with rules in code, without a second model, and has ten cases, which \cref{tab:stop-gate} sorts into four groups.
 For each turn it returns one of three verdicts: \textsc{accept} keeps the answer, \textsc{continue} sends the model back with an instruction, and \textsc{give up} ends the turn with a statement that there is no answer.
 The case specific to finance is the last one: an answer that gives figures as fetched data although no tool ran is sent back, because such figures can then only come from what the model learned in training.
 
@@ -174,13 +174,13 @@ Figure tracing, which the group designed, addresses the second cause of wrong fi
 It computes nothing for the answer: after the answer is written, it checks whether each figure is written as one of the numbers that the model has read, possibly in another scale and rounded.
 A figure $x$, read without its sign and written with $d$ decimals, is traced when
 \begin{equation}\label{eq:tracing}
-  \min_{s\in S,\;k\in K}\bigl|\,k\,|s|-x\,\bigr|\;\le\;\tfrac{1}{2}\cdot 10^{-d},
+  \min_{s\in S,\;k\in K}\Bigl\lvert\, k\,\lvert s\rvert-x \,\Bigr\rvert\;\le\;\tfrac{1}{2}\cdot 10^{-d},
   \qquad K=\{1,10^{\pm2},10^{\pm3},10^{\pm6},10^{\pm9}\}.
 \end{equation}
 Here $S$ is the set of numbers in the question, the memory and skills in use, the tool results, the outputs of shell commands and the earlier messages, and $K$ holds the scales of per cent, thousands, millions and billions.
 For example, a tool result of a net profit of \num{1234567} million đồng traces an answer of \enquote{1,234.6 billion đồng} with $k=10^{-3}$, and a P/E ratio of 12.34 traces an answer of 12.3 but not one of 12.4.
-The absolute value $|s|$ is used because Vietnamese answers often write the sign in words, as in \enquote{giảm 3,2\%} (a fall of 3.2 per cent) for a change of $-3.2$; the cost is that a figure with the wrong sign is also traced, and one answer in the benchmark with a wrong sign was accepted by the check (\cref{sec:error-analysis}).
-A figure that can be read in two ways, such as 16.800 in Vietnamese and in English notation, is traced if either reading is.
+The absolute value $\lvert s\rvert$ is used because Vietnamese answers often write the sign in words, as in \enquote{giảm 3,2\%} (a fall of \qty{3.2}{\percent}) for a change of $-3.2$; the cost is that a figure with the wrong sign is also traced, and one answer in the benchmark with a wrong sign was accepted by the check (\cref{sec:error-analysis}).
+A figure written with a dot, such as 16.800, means \num{16800} in Vietnamese notation but 16.8 in English notation, so it is traced if either reading is.
 Dates, plain whole numbers and figures on a line that the model marks as its own calculation are left out; this avoids false alarms on ratios worked out from fetched figures, but a figure marked wrongly is not checked.
 Because a false alarm can spoil a correct answer, untraced figures make the stop gate send an answer back only if no tool ran; if tools ran, they are only recorded.
 Tracing cannot show that a figure is correct, since a figure may match by chance and a correct figure may be used wrongly.
@@ -276,7 +276,7 @@ Investor tasks assume a purchase at the close of 30 October 2026 and are scored 
     Total & & 300\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: the investor group holds 20 tasks that pick stocks or flag risks and 16 buy, hold or sell calls.}
+  \fignote{Note: the investor group holds 20 tasks that pick stocks or flag risks and 16 buy, hold or sell calls. Source: opentrading-benchmark \parencite{group2026opentradingbenchmark}.}
 \end{table}
 
 \label{sec:bench-design}
@@ -312,16 +312,15 @@ A judge, the language model Claude Haiku 5.5, graded all 900 trials, and a trial
 Investor tasks are scored by a fixed rule on the later prices, and a trial without a final answer counts as incorrect.
 Trials that failed for infrastructure reasons, such as a broken network connection, were run again, and judge replies that could not be read were judged again.
 Both corrections applied the same rule to every harness and were made after the results had been seen.
-Before the run, it was tested on 200 controlled answers, correct ones and copies made wrong in value, scale or refusal, and classified all of them as expected, an agreement of $\kappa = 1.0$ in Cohen's measure \parencite{cohen1960coefficient}.
+Before the run, the judge was tested on 200 controlled answers, correct ones and copies made wrong in value, scale or refusal, and it classified all of them as expected, an agreement of $\kappa = 1.0$ in Cohen's measure \parencite{cohen1960coefficient}.
 %% Evidence: E17, E37, E43, E71.
 
 \section{Evaluation Metrics}\label{sec:metrics}
-The primary metric is accuracy, compared between harnesses with a paired sign test, followed by speed and token use, and reliability; accuracy is the share of tasks that a harness $a$ answered correctly:
+The primary metric is accuracy, compared between harnesses with a paired sign test, followed by speed and token use, and reliability; the accuracy $\hat{p}_h$ of a harness $h$ is the share of tasks that it answered correctly:
 \begin{equation}\label{eq:accuracy}
-  \hat{p}_a=\frac{1}{|T|}\sum_{t\in T} y_{a,t},
+  \hat{p}_h=\frac{1}{\lvert T\rvert}\sum_{t\in T} y_{h,t},
 \end{equation}
-where $T$ is a set of tasks and $y_{a,t}$ is 1 when the trial of task $t$ in harness $a$ is correct under the rules of \cref{sec:bench-scoring} and 0 otherwise.
-A trial that ended without an answer counts as incorrect.
+where $T$ is a set of tasks and $y_{h,t}$ is 1 when the trial of task $t$ in harness $h$ is correct under the rules of \cref{sec:bench-scoring} and 0 otherwise.
 The overall accuracy of each harness is also given with a \qty{95}{\percent} Wilson score interval \parencite{wilson1927probable}.
 
 Two harnesses are compared on the same tasks.
@@ -359,7 +358,8 @@ The method was implemented in three phases, one for each research question of \c
     3. Evaluation (RQ3) & The machine profile and the grounded mode for runs without a user, then opentrading-benchmark, comparing three harnesses with the same model and data & Accuracy, token use and reliability (\cref{sec:metrics})\\
     \bottomrule
   \end{tabularx}
-  \end{table}
+  \fignote{Source: the group's time plan.}
+\end{table}
 
 The phases overlapped in time, but each relied on the one before.
 The harness rules needed real figures from the data server, and the benchmark needed a harness that runs without a user.

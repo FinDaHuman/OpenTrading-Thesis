@@ -7,13 +7,13 @@ Accuracy comes first, then time and tokens, reliability, and the errors.
 
 \label{sec:accuracy}
 OpenTrading answered 279 of the 300 tasks correctly (\qty{93.0}{\percent}), DeepSeek Harness 266 (\qty{88.7}{\percent}) and OpenCode 245 (\qty{81.7}{\percent}), as \cref{tab:accuracy} and \cref{fig:accuracy} show.
-The \qty{95}{\percent} Wilson intervals of these overall accuracies are 89.5--95.4, 84.6--91.8 and 76.9--85.6 per cent \parencite{wilson1927probable}.
+The \qty{95}{\percent} Wilson intervals of these overall accuracies are \qtyrange{89.5}{95.4}{\percent}, \qtyrange{84.6}{91.8}{\percent} and \qtyrange{76.9}{85.6}{\percent} \parencite{wilson1927probable}.
 Overlapping intervals do not by themselves show that two harnesses are equal; because all harnesses answered the same tasks, the paired comparison below is the main test of the difference.
 %% Evidence: E45, E77.
 
 Compared on the same tasks with the sign test of \cref{eq:sign-test}, OpenTrading was ahead of OpenCode on 40 tasks and behind on 6 ($p=3.1\times10^{-7}$), and ahead of DeepSeek Harness on 19 and behind on 6 ($p=0.015$).
 Here $p$ is the probability, if the two harnesses were equally good, of a split at least this uneven in either direction.
-Both values are below 0.05, so for both pairs the hypothesis of equal performance is rejected at the 5 per cent level.
+Both values are below 0.05, so for both pairs the hypothesis of equal performance is rejected at the \qty{5}{\percent} level.
 Each task was run only once, so the test does not cover variation between runs (\cref{sec:threats}).
 %% Evidence: E45.
 
@@ -33,7 +33,7 @@ Each task was run only once, so the test does not cover variation between runs (
     All tasks & 300 & 279 & 245 & 266\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: each cell gives the number of tasks answered correctly.}
+  \fignote{Note: each cell gives the number of tasks answered correctly. Source: opentrading-benchmark \parencite{group2026opentradingbenchmark}.}
 \end{table}
 %% Evidence: E45.
 
@@ -41,7 +41,7 @@ Each task was run only once, so the test does not cover variation between runs (
   \centering
   \includegraphics[width=\textwidth]{benchmark-accuracy}
   \caption{Accuracy by task group}\label{fig:accuracy}
-  \fignote{Note: number of tasks in brackets.}
+  \fignote{Note: number of tasks in brackets. Source: opentrading-benchmark \parencite{group2026opentradingbenchmark}.}
 \end{figure}
 
 On compute, lookup and robustness tasks the three harnesses were within three tasks of each other, so plain calculation and retrieval did not separate them.
@@ -71,6 +71,7 @@ These are the conditions of an investor who keeps screening rules and revises th
     All memory tasks & 59 & 58 & 30 & 50\\
     \bottomrule
   \end{tabularx}
+  \fignote{Source: opentrading-benchmark \parencite{group2026opentradingbenchmark}.}
 \end{table}
 %% Evidence: E72.
 
@@ -106,7 +107,7 @@ In short, placing current rules directly in the request avoids repeated context 
     Tokens per correct answer (thousands) & 59.1 & 118.0 & 113.6\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: tokens as reported by the model provider for each request; in 10, 15 and 15 trials the usage of some requests was not reported, so their counts are lower bounds.}
+  \fignote{Note: tokens as reported by the model provider for each request; in 10, 15 and 15 trials the usage of some requests was not reported, so their counts are lower bounds. Source: opentrading-benchmark \parencite{group2026opentradingbenchmark}.}
 \end{table}
 %% Evidence: E46, E83.
 
@@ -134,6 +135,7 @@ This reveals a clear trade-off: OpenTrading pays a small per-request prompt over
     Robustness & 29 & 38 & 24\\
     \bottomrule
   \end{tabularx}
+  \fignote{Source: opentrading-benchmark \parencite{group2026opentradingbenchmark}.}
 \end{table}
 %% Evidence: E46.
 
@@ -159,6 +161,7 @@ Reliability therefore diverges for the same reason as accuracy: when rules live 
     Trials rejected for a number outside the tolerance & 1 & 15 & 5\\
     \bottomrule
   \end{tabularx}
+  \fignote{Source: opentrading-benchmark \parencite{group2026opentradingbenchmark}.}
 \end{table}
 %% Evidence: E45.
 
@@ -190,7 +193,7 @@ Most of the extra failures of the other two harnesses lay in the memory tasks: O
     Total & 1 & 29 & 9\\
     \bottomrule
   \end{tabularx}
-  \fignote{Note: causes classified by the group from the judge's reasons and the trial records.}
+  \fignote{Note: causes classified by the group from the judge's reasons and the trial records. Source: opentrading-benchmark \parencite{group2026opentradingbenchmark}.}
 \end{table}
 %% Evidence: E46.
 
@@ -214,7 +217,7 @@ Units are stated only for the checked price tools, and the contract check with l
 %% Evidence: E13, E76.
 
 RQ3 asked whether OpenTrading answers more financial tasks correctly than two general-purpose harnesses with the same model and data, and with how many tokens.
-It answered more tasks correctly than both, with differences significant at the 5 per cent level in the sign test, and used about half the tokens per correct answer.
+It answered more tasks correctly than both, with differences significant at the \qty{5}{\percent} level in the sign test, and used about half the tokens per correct answer.
 The hypothesis of \cref{sec:problem} is therefore supported for memory tasks and untested for figures.
 The difference came mostly from the memory tasks, and the limits listed at the end of this section apply to it.
 %% Evidence: E45, E46.
