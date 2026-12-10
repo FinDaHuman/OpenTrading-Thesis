@@ -212,8 +212,7 @@ The investor group suggests the opposite limit: real data in the answer did not 
 %% Evidence: E65, E72.
 
 \label{sec:related-results}
-Research harnesses for software tasks showed that the interface between the model and its tools changes how well an agent performs \parencite{yang2024sweagent}.
-The present results are consistent with this, with the effect concentrated in tasks that need information from earlier sessions.
+The results agree with the finding that the interface between a model and its tools changes what an agent achieves \parencite{yang2024sweagent}, with the effect here concentrated in tasks that need information from earlier sessions.
 This fits the approach of keeping long-term memory in the system around the model \parencite{packer2023memgpt}, although in OpenTrading only the user writes it.
 Calculation did not separate the harnesses here, so the benefit of computing by program reported by earlier work \parencite{gao2023pal,chen2023program} could not be isolated in this benchmark.
 An earlier study found that language models state unsupported financial figures \parencite{kang2023deficiency}; here no harness gave a number on the 11 refusal tasks, which are too few to show whether structured data tools prevent such figures.
@@ -230,7 +229,7 @@ Memory should be tested with tasks written outside the group, including theses, 
 Such tasks should also give the general-purpose harnesses the user's rules in the instruction files that they read, so that the comparison of memory is symmetric.
 Together, these steps would show which rule of the harness changes the answers, and by how much.
 
-\section{Answers to the Research Questions and Limitations}\label{sec:rq-answers}
+\section{Answers and Limitations}\label{sec:rq-answers}
 RQ1 asked whether a harness can enforce in code that figures come from tools or programs and that the investor's stored rules reach the model in every turn.
 For memory the answer is yes for constraints: the code places the current constraints in each request (\cref{alg:memory-turn}), and OpenTrading answered 58 of the 59 memory tasks correctly.
 The benchmark stored only constraints, so theses, lessons and presentation styles were checked by the automated tests alone (\cref{sec:testing}).
@@ -240,7 +239,7 @@ Tool search, the permission gate, skills, sub-agents and Ultradesk were not used
 %% Evidence: E11, E45, E75, E87.
 
 RQ2 asked how a data server should return the results of many providers.
-The answer is one envelope that states whether the data is available, its source and time and, when data is missing, the reason and whether a retry may help (\cref{sec:tool-exposure}).
+The answer is one envelope that states whether the data is available, its source and time and, when data is missing, the reason and whether a retry may help (\cref{sec:envelope}).
 In the benchmark the replies of the data server were replayed from a recorded snapshot with their envelopes, so the envelope was present in every run but was not tested against live providers.
 Units are stated only for the checked price tools, and the contract check with live data has no recorded run for the version described, so the second objective is met only in part.
 %% Evidence: E13, E76, E88.
@@ -254,12 +253,12 @@ The difference came mostly from the memory tasks, and the limits listed at the e
 \label{sec:threats}
 Seven limits apply to these results:
 \begin{enumerate}
-  \item every task ran once in each harness, so the results do not show how stable the answers are across runs;
-  \item only one model, DeepSeek V4.1 Flash, was used;
-  \item the tasks, the correct answers and the grading rules were written by the group that built OpenTrading;
-  \item the setup of the memory tasks, where most of the difference lies, suits OpenTrading's memory (\cref{sec:results});
-  \item trials that failed for infrastructure reasons were run again and unreadable judge replies were judged again after the results had been seen, although the same rule was applied to every harness;
-  \item the investor tasks cover one falling market over three weeks, so they are a signal about this period, not about investment skill;
-  \item the judge was checked only on clearly correct and clearly wrong answers.
+  \item Every task ran once in each harness, so the results do not show how stable the answers are across runs.
+  \item Only one model, DeepSeek V4.1 Flash, was used.
+  \item The tasks, the correct answers and the grading rules were written by the group that built OpenTrading.
+  \item The setup of the memory tasks, where most of the difference lies, suits OpenTrading's memory (\cref{sec:results}).
+  \item Trials that failed for infrastructure reasons were run again and unreadable judge replies were judged again after the results had been seen, although the same rule was applied to every harness.
+  \item The investor tasks cover one falling market over about three weeks, so they are a signal about this period, not about investment skill.
+  \item The judge was checked only on clearly correct and clearly wrong answers.
 \end{enumerate}
 %% Evidence: E14, E15, E16, E17, E37, E43, E75.
