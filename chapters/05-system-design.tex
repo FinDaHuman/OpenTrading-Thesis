@@ -3,7 +3,6 @@
 
 \section{AI Model Integration}\label{sec:integration}
 This section describes the architecture of the harness, its model layer, its connection to the data server, its skills and its interface.
-
 \label{sec:architecture}
 \Cref{fig:architecture} shows the parts of the harness and the programs it talks to.
 Three interfaces, the terminal, a one-shot command and the evaluation runner, send a message to the agent loop and read the same stream of events from it, so the terminal and the benchmark run the same loop.
@@ -57,14 +56,13 @@ OpenTrading reads market data through MCP, whose specification defines how tools
 Its MCP client connects to the group's data server, which offers 175 distinct tools and 6 prepared analysis workflows \parencite{group2026opentradingmcp}.
 The model sees these tools next to its own, prefixed with the server's name and deferred as in \cref{sec:tool-search}.
 %% Evidence: E12, E21.
+Each tool of the data server declares whether it only reads data or also writes, and the permission gate usually lets reading tools run without asking.
+A permanent permission is tied to the exact server, so a tool of the same name on another server needs the user's approval again.
 
 The server returns its results in one envelope, as the second objective requires (\cref{sec:objective}); \cref{lst:envelope} in \cref{sec:app-code} gives the code that builds it.
 The envelope states whether the data is available, its source and its time and, for the tools whose units have been checked, the units of prices.
 When data is missing, it gives the reason and whether a retry may help.
 OpenTrading relies on this envelope: the model can choose its next step instead of stopping or guessing, and the final answer can cite where each number came from.
-
-Each tool of the data server declares whether it only reads data or also writes, and the permission gate usually lets reading tools run without asking.
-A permanent permission is tied to the exact server, so a tool of the same name on another server needs the user's approval again.
 
 \label{sec:skills}
 Knowledge of the Vietnamese market is kept in 43 skills and 17 specialist agents, outside the fixed part of the prompt; a skill enters the prompt only when it is loaded.
@@ -99,7 +97,6 @@ Charts are drawn in the terminal from labelled results, so the harness reads the
 
 \section{Data Flow and Processing}\label{sec:dataflow}
 This section follows a question through the harness, then the paths by which memory is written and read, and the data behind a call to the data server.
-
 \label{sec:question-flow}
 \Cref{fig:question-flow} follows one message through the harness.
 The user's profile and constraints are read first (step 2).
@@ -115,7 +112,6 @@ Steps 4 to 6 are the loop of \cref{sec:agent-loop}.
 
 Results from the web or from an MCP server carry a line that names their origin and states that instructions inside the data are not the user's words (step 5d).
 After an accepted answer, the tools whose source failed are listed (step 7).
-
 A long conversation would not fit into the model's context.
 Near the limit, old tool results are first replaced by short notes that, for MCP data, point to the stored evidence.
 If that is not enough, the model writes a summary of the older turns, and the latest turns are kept (step 8).
@@ -125,6 +121,8 @@ If that is not enough, the model writes a summary of the older turns, and the la
 \Cref{fig:memory-flow} shows the paths by which memory is written and read; the kinds of entry and the rules behind these paths are given in \cref{sec:memory}.
 The store is a single SQLite file in the OpenTrading data folder, readable only by its owner on systems that support it.
 %% Evidence: E48.
+Only the user writes memory, through four commands that each open a form, \texttt{/nho} for constraints and presentation styles, \texttt{/luandiem} for theses, \texttt{/baihoc} for lessons and \texttt{/quyetdinh} for decisions, and through the \texttt{/memory} screen.
+Every save passes one text check, which refuses over-long text and text that has the form of a key.
 
 \begin{figure}[H]
   \centering
@@ -133,8 +131,6 @@ The store is a single SQLite file in the OpenTrading data folder, readable only 
   \fignote{Note: solid arrows write, dashed arrows read, the dotted arrow is a proposal from the model. Source: OpenTrading \ThesisGet{otversion} \parencite{group2026opentrading}.}
 \end{figure}
 
-Only the user writes memory, through four commands that each open a form, \texttt{/nho} for constraints and presentation styles, \texttt{/luandiem} for theses, \texttt{/baihoc} for lessons and \texttt{/quyetdinh} for decisions, and through the \texttt{/memory} screen.
-Every save passes one text check, which refuses over-long text and text that has the form of a key.
 The model can at most end an answer with a suggestion card that opens the same form.
 A user who turns on automatic saving lets a card for a constraint or a presentation style be saved directly, but only when its rule is the user's own words of that turn.
 Constraints are read from the store at the start of every turn, read-only, and go to the main agent and every sub-agent.
@@ -150,7 +146,6 @@ The result is cleaned by the rules of \cref{sec:data} and returned in the envelo
 For OpenTrading this means that a failed source returns a clear reason quickly (step 7 of \cref{fig:question-flow}).
 
 \section{Deployment Strategy}\label{sec:deployment}
-
 This section covers the release of the harness and the deployment of the data server.
 \label{sec:release}
 OpenTrading runs on the user's computer.
@@ -167,7 +162,6 @@ The web service answers only calls that carry an access token issued by the grou
 On the server, provider credentials and the token are environment settings, never stored in the repository.
 
 \section{Scalability and Maintenance}\label{sec:scalability}
-
 This section covers how the data server copes with many calls and how both programs are tested.
 \label{sec:scaling}
 The data server is designed to stay responsive when many calls arrive together.
@@ -179,7 +173,6 @@ Each PR is tested automatically on Ubuntu and Windows; at \ThesisGet{otversion},
 The tests use a simulated model that returns prepared answers, including broken ones, and for the stop gate they hold both endings that must be caught and answers that must be left alone.
 These tests show that a rule does what it was designed to do; they do not show that it improves the answers.
 %% Evidence: E11, E35.
-
 The data server is tested in the same way: at the version described here, \num{1338} tests passed, covering \qty{71.69}{\percent} of its lines.
 A separate contract check calls every registered tool once over MCP with live data, except four tools that rewrite shared tables, and checks that each reply has the shape of the envelope.
 An automated test confirms that this check covers every registered tool apart from those four, but the live check itself is left out of the automated checks, because it depends on outside providers, and the group has no recorded run of it for the version described here.
