@@ -18,7 +18,7 @@ The report covers the management of the work (\cref{ch:management}), existing sy
 
 \section{Project Background}\label{sec:background}
 The project belongs to the field of artificial intelligence (AI) applied to finance, and within it to the niche of LLM agents for financial research.
-The need is large in Vietnam: at the end of November 2026 domestic investors held about 14.6 million securities trading accounts, almost all of them individual \parencite{thuhuong2026accounts}.
+The need is large in Vietnam: at the end of November 2026 domestic investors held more than 14.6 million securities trading accounts, almost all of them individual \parencite{thuhuong2026accounts}.
 A retail investor who studies a company collects prices, statements and news from several platforms, computes ratios from them and applies screening rules that change over weeks.
 Each step of this work can go wrong: a figure can be misread or miscalculated, a rule set weeks earlier can be forgotten, and a source can be unavailable or use another unit.
 
@@ -48,7 +48,7 @@ Vietnamese market data is spread over several platforms with their own access ru
 The vnstock library reaches several providers through separate modules, and free users may use only some of them \parencite{vnstockndarchitecture}; broker interfaces such as SSI FastConnect and DNSE OpenAPI require registration and keys \parencite{ssindfastconnect,dnsendopenapi}, and Vietstock grants access to its data interface on request \parencite{vietstockndatafeed}.
 Units differ even within one library: price bars are given in thousands of đồng and quotes in đồng \parencite{vnstockndtrading}.
 An agent that reads these sources directly may mix units, and one that cannot tell a failed source from an empty result may report missing data as fact; the group met such a failure when a library it used was switched off (\cref{sec:risk}).
-Only one of the studies reviewed works on Vietnamese financial statements \parencite{nguyen2025finstat2sql}, and no system reviewed offers these sources to an agent through one interface (\cref{sec:comparison}).
+Research on Vietnamese financial statements is scarce (\cref{sec:studies}), and no system reviewed offers these sources to an agent through one interface (\cref{sec:comparison}).
 
 All three problems can be reduced in the system around the model, without changing the model itself.
 The project therefore tests the hypothesis that, with the same model and the same data tools, a harness which takes figures from tools, computes by program and keeps the investor's rules in user-controlled memory gives more reliable financial answers than a general-purpose harness.
