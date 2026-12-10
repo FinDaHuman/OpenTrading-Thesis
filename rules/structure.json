@@ -8,7 +8,6 @@
     "Project Background",
     "Problem Statement",
     "Project Objective",
-    "Significance of the Project",
     "Project Scope \\& Limitations"
    ]
   ],
@@ -23,8 +22,7 @@
    "Existing Systems/State of the Art",
    [
     "Related Work on the Three Problems",
-    "Comparison of Existing Systems",
-    "Justification of the Proposed Architecture"
+    "Comparison of Existing Systems and Choice of Architecture"
    ]
   ],
   [

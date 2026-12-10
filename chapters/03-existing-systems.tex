@@ -52,12 +52,20 @@ The lesson is that one server should state for every result whether data is avai
   \fignote{Source: the cited studies.}
 \end{table}
 
-\section{Comparison of Existing Systems}\label{sec:comparison}
+\section{Comparison of Existing Systems and Choice of Architecture}\label{sec:comparison}
 \Cref{tab:systems} compares four kinds of systems on the three problems, one column for each.
 Coding and general-purpose harnesses, namely Claude Code, Codex CLI, Cursor, OpenCode and DeepSeek Harness, run an agent loop with tools and read instruction files written by the user, but have no market data built in and no documented check of figures; research harnesses for software tasks study the same loop on code.
 Language models and agents for finance work on financial data, but the models call no tools when they answer and the trading agents aim at returns in back-tests.
 Vietnamese market-data libraries and interfaces, such as vnstock, SSI FastConnect and DNSE OpenAPI, supply the data but are not agents, and each covers only part of it.
 Read by column, the table therefore shows the gaps stated with each problem in \cref{sec:problem}: no documented check of figures, no memory for an investor that the agent cannot write, and no single interface to Vietnamese data.
+
+\label{sec:justification}
+The architecture of OpenTrading follows from these gaps: the project addresses them with parts of OpenTrading that a general-purpose harness does not have, and the gap in evaluation of \cref{sec:problem} with its benchmark; \cref{sec:algorithm} separates these parts from the standard ones.
+For the first gap, the harness instructs the model to run arithmetic as programs and compares the figures of an answer with the numbers in tool results (\cref{sec:figure-tracing}).
+For the second, it keeps the investor's entries in a memory that only the user can change and sends the current constraints with every request (\cref{sec:memory}).
+For the third, one data server collects the sources behind one envelope that states availability and provenance (\cref{sec:data,sec:tool-exposure}).
+For the gap in evaluation, the benchmark compares three harnesses with the same model and data and reports token use, which drives the cost of model calls (\cref{sec:speed-cost}).
+A prompt can ask for cited figures but cannot check them, so part of these rules is moved into code.
 
 %% Evidence: E67.
 \begin{table}[tp]
@@ -67,7 +75,7 @@ Read by column, the table therefore shows the gaps stated with each problem in \
     \toprule
     {System} & {Type} & {Figures (Problem~1)} & {Memory (Problem~2)} & {Vietnamese data (Problem~3)}\\
     \midrule
-    Claude Code \parencite{anthropic2025claudecode}, Codex CLI \parencite{openai2025codexcli}, Cursor \parencite{anysphere2026cursor}; all US companies & Commercial coding harnesses & No documented check of figures against tool results & User-written instruction files for code (CLAUDE.md, AGENTS.md, Cursor rules) \parencite{anthropicndmemory,anyspherendrules}; notes written by the agent \parencite{openaindmemories} & None built in\\
+    Claude Code \parencite{anthropic2025claudecode}, Codex CLI \parencite{openai2025codexcli}, Cursor \parencite{anysphere2026cursor} & Commercial coding harnesses & No documented check of figures against tool results & User-written instruction files for code (CLAUDE.md, AGENTS.md, Cursor rules) \parencite{anthropicndmemory,anyspherendrules}; notes written by the agent \parencite{openaindmemories} & None built in\\
     OpenCode \parencite{anomaly2025opencode} & Open-source general-purpose harness & No documented check & Project instruction files (AGENTS.md or CLAUDE.md) \parencite{anomalyndrules} & None built in; connects to MCP servers\\
     DeepSeek Harness \parencite{deepseekai2026harness} & Open-source general-purpose harness & No documented check & Instruction files (AGENTS.md, CLAUDE.md) \parencite{deepseekai2026instructions}; earlier rules found by searching past sessions & None built in\\
     \textcite{yang2024sweagent}; \textcite{wang2025openhands} & Research harnesses for software development & No documented check & Not documented & None\\
@@ -80,11 +88,3 @@ Read by column, the table therefore shows the gaps stated with each problem in \
   \end{tabularx}
   \fignote{Note: each commercial product is cited by its company. Source: the cited works and official pages; the group for OpenTrading.}
 \end{table}
-
-\section{Justification of the Proposed Architecture}\label{sec:justification}
-The project addresses these three gaps with parts of OpenTrading that a general-purpose harness does not have, and the gap in evaluation of \cref{sec:problem} with its benchmark; \cref{sec:algorithm} separates these parts from the standard ones.
-For the first gap, the harness instructs the model to run arithmetic as programs and compares the figures of an answer with the numbers in tool results (\cref{sec:figure-tracing}).
-For the second, it keeps the investor's entries in a memory that only the user can change and sends the current constraints with every request (\cref{sec:memory}).
-For the third, one data server collects the sources behind one envelope that states availability and provenance (\cref{sec:data,sec:tool-exposure}).
-For the gap in evaluation, the benchmark compares three harnesses with the same model and data and reports token use, which drives the cost of model calls (\cref{sec:speed-cost}).
-A prompt can ask for cited figures but cannot check them, so part of these rules is moved into code.
