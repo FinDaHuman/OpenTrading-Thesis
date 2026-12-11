@@ -1,41 +1,32 @@
 %% Part II, school Report #2. Grading: 10% on-going, 5% defence. Budget: 3 pages.
+%% Review 11/12/2026: II.2 is split into five paragraphs with run-in heads, each table follows its paragraph.
 \chapter{Project Management Plan}\label{ch:management}
 
 \section{Team Work}\label{sec:teamwork}
 \label{sec:roles}
 %% Evidence: E74, E79.
-The team has four members and one supervisor; each member works on the areas listed in \cref{tab:roles} and writes and defends their own parts of this report.
+The team has four members and one supervisor, and each member writes and defends their own parts of this report.
+Đoàn Duy Long, the team leader, leads the market-data server and the benchmark and also worked on the analysis skills of the harness.
+Trần Huy Tuấn leads the harness core, namely the agent loop, tools, permissions, sub-agents and terminal interface, and its releases.
+Đoàn Minh Hiếu leads the memory of the harness and later contributed to its tools, permissions and agent loop, and Hoàng Hiếu Trung leads quality assurance, continuous integration and the system prompts of the harness.
+\Cref{tab:wbs} in \cref{sec:approach} lists these work packages with their outputs and leads.
+
 \label{sec:communication}
 For communication, the group met the supervisor every Thursday, with all four members present, and the supervisor's feedback was recorded in the weekly minutes.
-Two demonstrations, in weeks 4 and 7, showed the working product to the supervisor, and between meetings members discussed each change in writing in its pull request (PR) on GitHub.
+Two demonstrations, in weeks 4 and 7, showed the working product to the supervisor.
+Between meetings, members discussed each change in writing in its pull request (PR) on GitHub.
 %% Evidence: E62.
 From week 10, tasks were also tracked as GitHub issues, so that each decision sits next to the change it affects.
 
-\begin{table}[H]
-  \centering
-  \caption{Roles and main areas of work of the four members}\label{tab:roles}
-  \begin{tabularx}{\textwidth}{@{}p{0.22\textwidth} L L@{}}
-    \toprule
-    {Member} & {Role} & {Main areas of work}\\
-    \midrule
-    Đoàn Duy Long & Team leader & Market-data server (opentrading-mcp), benchmark (opentrading-benchmark), analysis skills\\
-    Trần Huy Tuấn & Member & Harness core (agent loop, tools, permissions, sub-agents), terminal interface, releases\\
-    Đoàn Minh Hiếu & Member & Memory of the harness; later, contributions to tools, permissions and the agent loop\\
-    Hoàng Hiếu Trung & Member & Quality assurance, continuous integration and system prompts: the test suite, the automated checks and the system prompts of the harness\\
-    \bottomrule
-  \end{tabularx}
-  \fignote{Source: the split of work agreed by the members; merged pull requests and test reports on issues in the group's repositories.}
-\end{table}
-
 \section{Project Management Approach}\label{sec:approach}
+The project was managed in five areas, taken below in this order: the work breakdown and schedule, risk, quality, budget, and change and closure.
+
 \label{sec:wbs}
-This section covers the work breakdown structure (WBS), risk, quality, budget, change management and closure.
+\textbf{Work breakdown and schedule.}
 \Cref{tab:wbs} breaks the project into six work packages, and \cref{tab:milestones} places their milestones in time.
-Each package except the report has one lead, who coordinates it; members also contribute to packages that they do not lead, as \cref{tab:roles} shows.
-The harness depends on the data server only through the Model Context Protocol, which let the two be developed and tested separately.
-\label{sec:risk}
-%% Evidence: E62.
-For risk management, the group tracked risks from week 10 as GitHub issues with a priority label from P0 (critical) to P3 (low), and \cref{tab:risks} lists the risks that occurred or became pressing during the project, most of them from outside the group, with the response to each.
+Each package except the report has one lead, who coordinates it, and members also contribute to packages that they do not lead (\cref{sec:teamwork}).
+The harness depends on the data server only through the Model Context Protocol, which let the two packages be developed and tested separately.
+Besides the choice of topic, the milestones mark the two demonstrations, the first public release, the completion of the benchmark, Review 1.1, the final report and the defence; the weekly plan is kept in the separate time plan.
 
 \begin{table}[htb]
   \centering
@@ -76,6 +67,14 @@ For risk management, the group tracked risks from week 10 as GitHub issues with 
   \fignote{Note: the weekly plan is given in the separate time plan. Source: the group's time plan and minutes; review schedule of the university; release page of OpenTrading.}
 \end{table}
 
+\label{sec:risk}
+%% Evidence: E62.
+\textbf{Risk.}
+From week 10 the group tracked risks as GitHub issues with a priority label from P0 (critical) to P3 (low).
+\Cref{tab:risks} lists the risks that occurred or became pressing during the project, most of them from outside the group, with the response to each.
+Two of them, the provider quota and the expiry of the data library, point to limits that remain for users, and \cref{sec:scope} states those limits.
+Threats to the validity of the evaluation are a different kind of risk and are reported with its results (\cref{sec:rq-answers}).
+
 %% Evidence: E54--E56, E58.
 \begin{table}[H]
   \centering
@@ -94,19 +93,19 @@ For risk management, the group tracked risks from week 10 as GitHub issues with 
 \end{table}
 
 \label{sec:quality}
-For quality management, every change to the harness goes through a PR; only four early commits were pushed directly.
+\textbf{Quality.}
+Every change to the harness goes through a PR; only four early commits were pushed directly.
 %% Evidence: E81.
-Each PR runs a type check and tests on Ubuntu and Windows, shell tests on macOS and Linux, a build check and a secret scan for known key patterns.
-Releases also run installer checks on three operating systems.
-The test counts are in \cref{sec:testing}, and the benchmark repository has \num{1199} passing tests for the v4.7 study.
-%% Evidence: E11, E13, E35, E59.
-On OpenTrading, a member without administrator rights cannot merge a change until it has one approval and the tests on Ubuntu and Windows and the secret scan pass.
+Each PR runs a type check and tests on Ubuntu and Windows, shell tests on macOS and Linux, a build check and a secret scan for known key patterns, and releases also run installer checks on three operating systems.
 %% Evidence: E74.
-Some cases were also tested by hand in the terminal or offline, with a simulated model and a simulated data server, and their reports were written on the issues of the harness.
+On OpenTrading, a member without administrator rights cannot merge a change until it has one approval and the tests on Ubuntu and Windows and the secret scan pass.
 %% Evidence: E63.
-From week 11, a change to a prompt or a tool also needs a small paired measurement, run before and after the change.
+Some cases were also tested by hand in the terminal or offline, with a simulated model and a simulated data server, and their reports were written on the issues of the harness; from week 11, a change to a prompt or a tool also needed a small paired measurement, run before and after the change.
+%% Evidence: E11, E13, E35, E59.
+The test counts of the harness are in \cref{sec:testing}, and the benchmark repository has \num{1199} passing tests for the v4.7 study.
 
 \label{sec:budget}
+\textbf{Budget.}
 The project had no external funding.
 %% Evidence: E60, E66.
 The group kept costs low with free model tiers and a free hosting plan for the data server.
@@ -114,7 +113,8 @@ Two items were paid for: the application programming interface (API) key with wh
 The 900 trials of the benchmark used about 75.6 million tokens; the tokens of each harness are in \cref{sec:speed-cost}.
 
 \label{sec:change}
-For change management, larger decisions are written down as short decision records with their reason.
+\textbf{Change and closure.}
+Larger decisions are written down as short decision records with their reason.
 Changes to the benchmark plan after it was fixed are recorded as amendments, so that planned and later analyses stay apart; the grading corrections of \cref{sec:bench-scoring} were not, and that section reports them as made after the results had been seen.
 \label{sec:closure}
 At closure, each version of the product ends with a tagged release and its release notes (\cref{sec:release}).
