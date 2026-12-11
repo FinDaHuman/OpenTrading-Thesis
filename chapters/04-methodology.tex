@@ -37,7 +37,7 @@ The data is therefore cleaned inside the server by four rules before the model r
 The project does not train a model, so its algorithms are the rules of the harness.
 Many of these rules are standard in agent harnesses; others were adapted or designed for financial research.
 \Cref{tab:standard-vs-finance} separates the two, names the origin of each idea and links each part to the problem it addresses.
-The standard parts are summarised first; the parts adapted or designed for financial research, where the project's own work lies, are then described problem by problem: wrong figures, memory for the investor and scattered Vietnamese data.
+The standard parts are summarised first; the parts adapted or designed for financial research, where the project's own work lies, are then described problem by problem: wrong figures, investor memory and scattered Vietnamese data.
 
 Two kinds of evidence are kept apart from the start.
 Every part has automated tests with a simulated model, which show that its code behaves as designed (\cref{sec:testing}).
@@ -195,7 +195,7 @@ Tracing cannot show that a figure is correct, since a figure may match by chance
 %% Evidence: E27.
 
 \label{sec:memory}
-\textbf{Problem~2: memory for the investor.}
+\textbf{Problem~2: investor memory.}
 Investor memory addresses this problem.
 An investor sets rules, such as not trading on margin, forms views on companies, draws lessons and records decisions (\cref{tab:memory-kinds}), and expects them to persist across sessions, while a model starts each session with a fresh context \parencite{anthropicndmemory}.
 Memory systems in the literature let the agent write its own memory, from paged tiers \parencite{packer2023memgpt} to stored reflections \parencite{park2023generative,shinn2023reflexion} and self-linked notes \parencite{xu2025amem}, surveys separate working from long-term memory \parencite{sumers2024cognitive,zhang2025survey}, and financial agents write their own memory for trading \parencite{yu2023finmem}.
